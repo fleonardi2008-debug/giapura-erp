@@ -388,8 +388,8 @@ export async function crearZonaSurPedido(formData: FormData) {
   const itemsParaCrear = [];
   for (const item of data.items) {
     const sku = skus.find((s) => s.id === item.skuId);
-    // Precio de Zona Sur si está cargado; si no, el precio online de siempre. Eco YPF usa los precios del IMPA.
-    const precioBase = eco ? sku?.precioImpa : (sku?.precioZonaSur ?? sku?.precioVenta);
+    // Zona Sur y Eco YPF usan los precios del IMPA (se cargan en Pedidos IMPA → Precios, días y stock).
+    const precioBase = sku?.precioImpa;
     // Los frascos sueltos solo se pueden pedir si están habilitados en la configuración (en Eco YPF siempre).
     if (!sku || !precioBase || (sku.nivel !== "PACK" && !eco && !config.frascosSueltos)) {
       return { error: "Uno de los productos elegidos ya no está disponible. Recargá la página y volvé a armar tu pedido." };

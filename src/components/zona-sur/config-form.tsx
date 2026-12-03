@@ -138,39 +138,13 @@ export function ZonaSurConfigForm({ config, productos }: { config: Config; produ
             </p>
           </div>
 
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Precio de cada producto en la página (el que paga con transferencia)</p>
-            <div className="divide-y divide-border rounded-lg border border-border">
-              {productos.length === 0 && (
-                <p className="p-4 text-sm text-muted-foreground">No hay productos activos.</p>
-              )}
-              {productos.map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium">{p.nombre}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {p.esPack ? "Pack" : "Frasco suelto"} ·{" "}
-                      {p.precioOnline != null ? `precio online ${plata(p.precioOnline)}` : "sin precio online"}
-                    </div>
-                  </div>
-                  <Input
-                    name={`precio_${p.id}`}
-                    type="number"
-                    min="0"
-                    step="1"
-                    defaultValue={p.precioZonaSur ?? ""}
-                    placeholder={p.precioOnline != null ? `${p.precioOnline} (online)` : "Sin precio"}
-                    aria-label={`Precio en Zona Sur de ${p.nombre}`}
-                    className="w-40"
-                  />
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Si dejás un casillero vacío, se usa el precio online de ese producto. Cambiar estos precios no toca la
-              tienda online ni tus márgenes del módulo de Productos.
-            </p>
-          </div>
+          <p className="rounded-lg border border-border p-3 text-sm">
+            Los precios de Zona Sur son los mismos que los de IMPA, con su precio tachado. Se cambian en{" "}
+            <a href="/pedidos-impa/config" className="underline">
+              Pedidos IMPA → Precios, días y stock
+            </a>
+            , y el cambio vale para Zona Sur, IMPA y Eco YPF.
+          </p>
         </CardContent>
       </Card>
 

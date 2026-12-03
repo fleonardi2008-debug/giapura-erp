@@ -18,34 +18,16 @@ export default async function ZonaSurPage() {
       where: {
         activo: true,
         nivel: { in: ["PACK", "FRASCO"] },
-        // tiene que tener algún precio: el de Zona Sur o, si no, el online
-        OR: [{ precioZonaSur: { not: null } }, { precioVenta: { not: null } }],
+        // Zona Sur usa los mismos precios que IMPA (con su precio tachado).
+        precioImpa: { not: null },
       },
       orderBy: { nombre: "asc" },
-      select: { id: true, nombre: true, precioVenta: true, precioZonaSur: true, imagenUrl: true, imagenPosX: true, imagenPosY: true, imagenZoom: true, nivel: true },
+      select: { id: true, nombre: true, precioImpa: true, precioImpaTachado: true, imagenUrl: true, imagenPosX: true, imagenPosY: true, imagenZoom: true, nivel: true },
     }),
   ]);
 
   // Siempre se ofrecen los packs; los frascos sueltos solo si Fran lo prendió en la configuración.
   const habilitados = skus.filter((s) => s.nivel === "PACK" || config.frascosSueltos);
-  // Cuánto se ahorra comprando el pack en vez de los frascos sueltos (a precio de Zona Sur). Solo si hay ahorro.
-  const precioDe = (id: string) => {
-    const s = skus.find((x) => x.id === id);
-    return s ? Number(s.precioZonaSur ?? s.precioVenta ?? 0) : 0;
-  };
-  const ahorroDe = (s: (typeof skus)[number]) => {
-    if (s.nivel !== "PACK") return null;
-    const partes = Object.entries(consumo[s.id] ?? {});
-    if (partes.length === 0 || partes.some(([id]) => precioDe(id) <= 0)) return null;
-    const suelto = partes.reduce((acc, [id, n]) => acc + n * precioDe(id), 0);
-    const monto = suelto - Number(s.precioZonaSur ?? s.precioVenta);
-    if (monto <= 0) return null;
-    // Porcentaje redondeado al múltiplo de 5 más cercano si queda a un punto o menos (9,4% se muestra como 10%);
-    // si no, el entero más cercano. El monto en pesos que se muestra es siempre el real.
-    const real = (monto / suelto) * 100;
-    const aCinco = Math.round(real / 5) * 5;
-    return { monto, pct: Math.abs(aCinco - real) <= 1 ? aCinco : Math.round(real) };
-  };
   const visibles = [...habilitados.filter((s) => s.nivel === "PACK"), ...habilitados.filter((s) => s.nivel !== "PACK")];
 
   return (
@@ -72,13 +54,14 @@ export default async function ZonaSurPage() {
         skus={visibles.map((s) => ({
           id: s.id,
           nombre: s.nombre,
-          precioVenta: Number(s.precioZonaSur ?? s.precioVenta),
+          precioVenta: Number(s.precioImpa),
+          precioTachado: s.precioImpaTachado ? Number(s.precioImpaTachado) : null,
           imagenUrl: s.imagenUrl,
           imagenPosicion: `${s.imagenPosX}% ${s.imagenPosY}%`,
           imagenZoom: s.imagenZoom / 100,
           esPack: s.nivel === "PACK",
           consumo: consumo[s.id] ?? {},
-          ahorro: ahorroDe(s),
+          ahorro: null,
         }))}
         stock={stock}
       />
