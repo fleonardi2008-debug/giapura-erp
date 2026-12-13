@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BuscadorPedidos, leerEstadoFiltro } from "@/components/zona-sur/buscador-pedidos";
 import { enlaceComprobante } from "@/lib/comprobante";
 import { filasDatosAndreani } from "@/lib/datos-andreani";
+import { ExportarRedchat } from "@/components/zona-sur/exportar-redchat";
 import { DatosEnvioBoton } from "@/components/zona-sur/datos-envio-boton";
 import { recordatorioDomicilioUrl } from "@/lib/zona-sur-recordatorio";
 import { NotaPedido, PasarAEnvioDomicilio, PasarARetiroCasa } from "@/components/zona-sur/acciones-pedido";
@@ -75,11 +76,7 @@ export async function ListaPedidosZonaSur({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {envios && (
-            <a href="/api/pedidos-envios/redchat" className={cn(buttonVariants())}>
-              Exportar para RedChat
-            </a>
-          )}
+          {envios && <ExportarRedchat />}
           <Link href="/pedidos-zona-sur/ruta" className={cn(buttonVariants({ variant: "secondary" }))}>
             Ruta de reparto
           </Link>
