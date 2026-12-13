@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
-import { porcentajeOff } from "@/lib/impa";
 import { NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
+import { SeccionPacks } from "./seccion-packs";
 import { SelectorSucursal } from "./selector-sucursal";
 import { BOTON_CANTIDAD, CAMPO, Paso, Revelar, TarjetaOpcion, moneyAR } from "./pedido-form";
 
@@ -237,64 +237,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   );
 
   return (
-    <form action={enviar} id="gia-productos" className="mx-auto max-w-2xl scroll-mt-4 space-y-8 px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
-
-      <section className="space-y-5">
-        <Paso n={1} titulo="Elegí tus packs" nota="Dos frascos de 350g en cada pack" />
-        {packs.length === 0 && <p className="text-sm text-[var(--muted-foreground)]">Todavía no hay packs cargados.</p>}
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {packs.map((p) => {
-            const cantidad = cantidades[p.id] ?? 0;
-            const off = porcentajeOff(p.tachado, p.precio);
-            return (
-              <div
-                key={p.id}
-                className={cn(
-                  "flex flex-col gap-2 rounded-3xl border bg-[var(--card)] p-2.5 text-center transition-all duration-300 sm:gap-3 sm:p-4",
-                  cantidad > 0 ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]"
-                )}
-              >
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[var(--muted)]">
-                  {p.imagenUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={p.imagenUrl}
-                      alt={p.nombre}
-                      className="h-full w-full object-cover"
-                      style={{ objectPosition: p.imagenPosicion, transform: `scale(${p.imagenZoom})`, transformOrigin: p.imagenPosicion }}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[var(--muted-foreground)]">giapura.</div>
-                  )}
-                  {off && (
-                    <span className="absolute top-2 left-2 rounded-xl bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)] shadow-md">
-                      {off}% OFF
-                    </span>
-                  )}
-                </div>
-                <h3 className="gia-pack-nombre text-base leading-tight sm:text-xl">{p.nombre}</h3>
-                <div>
-                  {p.tachado && p.tachado > p.precio && (
-                    <p className="text-sm text-[var(--muted-foreground)] line-through">{moneyAR(p.tachado)}</p>
-                  )}
-                  <p className="text-lg font-semibold sm:text-xl">{moneyAR(p.precio)}</p>
-                </div>
-                <div className="mt-auto flex items-center justify-between rounded-full bg-[var(--muted)]/60 p-1">
-                  <Button type="button" variant="outline" className={BOTON_CANTIDAD} disabled={cantidad === 0} aria-label={`Quitar un ${p.nombre}`} onClick={() => cambiar(p.id, -1)}>
-                    −
-                  </Button>
-                  <span className="min-w-6 text-center text-lg font-semibold tabular-nums" aria-live="polite">
-                    {cantidad}
-                  </span>
-                  <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label={`Sumar un ${p.nombre}`} onClick={() => cambiar(p.id, 1)}>
-                    +
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+    <form action={enviar} id="gia-productos" className="scroll-mt-4">
+      <SeccionPacks packs={packs} cantidades={cantidades} onCambiar={cambiar} />
 
       <div
         className={cn(abierto ? "fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" : "hidden")}

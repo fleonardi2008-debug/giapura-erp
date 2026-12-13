@@ -1,0 +1,88 @@
+/* Sección de packs copiada de la tienda original (generada desde 2-packs.liquid). */
+  /* ============================ PRODUCTOS ============================ */
+  .gia-pagina.gia-packs .gia-productos { background: var(--gia-bg); padding: 1.5rem 0 1rem; scroll-margin-top: 1rem; }
+  .gia-pagina.gia-packs .gia-productos h2 { font-family: var(--gia-display); margin: .75rem 0 0; font-size: 2.25rem; font-weight: 600; line-height: 1.05; }
+  .gia-pagina.gia-packs .gia-productos__sub { margin: 1rem auto 0; max-width: 28rem; font-size: 1rem; font-weight: 700; color: var(--gia-cream-dim); }
+  .gia-pagina.gia-packs .gia-productos__grid { margin: 2rem auto 0; max-width: 64rem; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 22rem); justify-content: center; }
+  .gia-pagina.gia-packs .gia-pack { display: flex; flex-direction: column; gap: .75rem; border-radius: 1.5rem; border: 1px solid var(--gia-line); background: var(--gia-bg2); padding: 1rem 1rem 1.25rem; text-align: center; box-shadow: 0 18px 38px -22px rgba(36,13,8,.45); }
+  .gia-pagina.gia-packs .gia-pack__foto { position: relative; z-index: 2; overflow: hidden; border-radius: 1rem; aspect-ratio: 4 / 3; background: var(--gia-bg); }
+  .gia-pagina.gia-packs .gia-pack__pista { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
+  .gia-pagina.gia-packs .gia-pack__pista::-webkit-scrollbar { display: none; }
+  .gia-pagina.gia-packs .gia-pack__slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; }
+  .gia-pagina.gia-packs .gia-pack__foto img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; }
+  .gia-pagina.gia-packs .gia-pack__flecha { position: absolute; top: 50%; z-index: 2; display: flex; height: 30px; width: 30px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--gia-line); border-radius: 9999px; background: rgba(245,238,223,.75); color: var(--gia-cream); cursor: pointer; transform: translateY(-50%); }
+  .gia-pagina.gia-packs .gia-pack__flecha svg { width: 12px; height: 12px; }
+  .gia-pagina.gia-packs .gia-pack__flecha--izq { left: .5rem; } .gia-pagina.gia-packs .gia-pack__flecha--der { right: .5rem; }
+  .gia-pagina.gia-packs .gia-pack__puntos { position: absolute; left: 0; right: 0; bottom: .55rem; z-index: 2; display: flex; justify-content: center; gap: .35rem; pointer-events: none; }
+  .gia-pagina.gia-packs .gia-pack__puntos span, .gia-pagina.gia-packs .gia-productos__puntos span { height: 7px; width: 7px; border-radius: 9999px; background: rgba(245,238,223,.6); box-shadow: 0 0 0 1px rgba(36,13,8,.25); transition: background 200ms, transform 200ms; }
+  .gia-pagina.gia-packs .gia-pack__puntos span.gia-on { background: var(--gia-paper); transform: scale(1.25); }
+  .gia-pagina.gia-packs .gia-productos__puntos { display: none; }
+  @media (max-width: 767px) {
+    .gia-pagina.gia-packs .gia-productos__grid { display: flex; justify-content: flex-start; max-width: none; margin: 2rem -1.5rem -1.5rem; padding: 0 1.5rem 3rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.5rem; scrollbar-width: none; -ms-overflow-style: none; }
+    .gia-pagina.gia-packs .gia-productos__grid::-webkit-scrollbar { display: none; }
+    .gia-pagina.gia-packs .gia-pack { flex: 0 0 80%; scroll-snap-align: start; }
+    .gia-pagina.gia-packs .gia-pack:only-child { flex-basis: 100%; }
+    /* En celu la tarjeta destacada (la del cartel) va primera; en compu queda donde la ponga la coleccion */
+    .gia-pagina.gia-packs .gia-pack--destacada { order: -1; }
+    .gia-pagina.gia-packs .gia-productos__puntos { display: flex; justify-content: center; gap: .45rem; margin-top: .25rem; }
+    .gia-pagina.gia-packs .gia-productos__puntos span { background: rgba(36,13,8,.22); box-shadow: none; }
+    .gia-pagina.gia-packs .gia-productos__puntos span.gia-on { background: var(--gia-btn); transform: scale(1.25); }
+  }
+  .gia-pagina.gia-packs .gia-pack__badge { position: absolute; top: .6rem; left: .6rem; border-radius: 9999px; background: var(--gia-btn); color: var(--gia-paper); padding: .25rem .7rem; font-size: .75rem; font-weight: 700; letter-spacing: .04em; }
+  .gia-pagina.gia-packs .gia-pack__titulo { font-family: var(--gia-display); margin: .25rem 0 0; min-height: 2.4em; display: flex; align-items: center; justify-content: center; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+  .gia-pagina.gia-packs .gia-pack__precio { display: flex; align-items: baseline; justify-content: center; gap: .6rem; }
+  .gia-pagina.gia-packs .gia-pack__precio strong { font-size: 1.5rem; font-weight: 700; color: var(--gia-cream); }
+  .gia-pagina.gia-packs .gia-pack__precio s { font-size: 1rem; font-weight: 700; color: var(--gia-muted); opacity: .75; }
+  .gia-pagina.gia-packs .gia-pack { position: relative; }
+  .gia-pagina.gia-packs .gia-pack__titulo a { color: inherit; text-decoration: none; }
+  .gia-pagina.gia-packs .gia-pack__titulo a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 1.5rem; }
+  .gia-pagina.gia-packs .gia-pack__titulo a:focus-visible { outline: none; }
+  .gia-pagina.gia-packs .gia-pack__titulo a:focus-visible::after { outline: 2px solid var(--gia-btn); outline-offset: 2px; }
+  .gia-pagina.gia-packs .gia-pack__pista { cursor: pointer; }
+  .gia-pagina.gia-packs .gia-pack form { position: relative; z-index: 2; margin: auto 0 0; padding-top: .25rem; }
+  .gia-pagina.gia-packs .gia-pack--destacada { border-color: var(--gia-btn); box-shadow: 0 0 0 1px var(--gia-btn), 0 22px 44px -22px rgba(74,28,5,.6); }
+  .gia-pagina.gia-packs .gia-pack .gia-boton { width: 100%; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
+  /* Notas a mano con flecha. En pantallas chicas van arriba de cada tarjeta, con la flecha hacia abajo;
+     en compu ancha (desde 1200px) van a los costados (primera y ultima) y arriba (la del medio). */
+  @media (max-width: 1199px) {
+    .gia-pagina.gia-packs .gia-productos__grid:has(.gia-pack__nota) { margin-top: 7.75rem; }
+    .gia-pagina.gia-packs .gia-pack__nota { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(100% + .1rem); height: 6.6rem; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; color: var(--gia-gold); font-family: 'Nanum Pen Script', 'Segoe Script', cursive; font-size: 1.9rem; line-height: 1; transform: rotate(-1.5deg); }
+    .gia-pagina.gia-packs .gia-nota-texto { display: block; padding: 0 .5rem; }
+    .gia-pagina.gia-packs .gia-pack__nota svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .gia-pagina.gia-packs .gia-pack__nota .gia-nota-lado { display: none; }
+    .gia-pagina.gia-packs .gia-pack__nota path { vector-effect: non-scaling-stroke; }
+    .gia-pagina.gia-packs .gia-pack__nota .gia-nota-bajo { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; width: 2.1rem; margin-top: .15rem; }
+    .gia-pagina.gia-packs .gia-pack__nota .gia-nota-bajo .gia-nb-cuerpo { flex: 1 1 0; min-height: 1.2rem; width: 100%; height: auto; }
+    .gia-pagina.gia-packs .gia-pack__nota .gia-nota-bajo .gia-nb-punta { flex: 0 0 auto; width: 100%; height: .75rem; }
+    .gia-pagina.gia-packs .gia-pack:nth-child(even) .gia-pack__nota { transform: rotate(1.5deg); }
+  }
+  @media (max-width: 767px) {
+    .gia-pagina.gia-packs .gia-productos__grid:has(.gia-pack__nota) { margin-top: 1rem; padding-top: 7.25rem; }
+  }
+  @media (min-width: 1200px) {
+    .gia-pagina.gia-packs .gia-productos__grid:has(.gia-pack__nota) { margin-top: 7rem; }
+    .gia-pagina.gia-packs .gia-pack__nota { position: absolute; z-index: 3; display: flex; flex-direction: column; pointer-events: none; color: var(--gia-gold); font-family: 'Nanum Pen Script', 'Segoe Script', cursive; font-size: 2.1rem; line-height: 1; }
+    .gia-pagina.gia-packs .gia-nota-texto { display: block; padding: 0; }
+    .gia-pagina.gia-packs .gia-pack__nota svg { display: block; width: 5.5rem; height: 3.3rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .gia-pagina.gia-packs .gia-pack__nota { height: auto; }
+    .gia-pagina.gia-packs .gia-pack__nota .gia-nota-bajo { display: none; }
+    /* primera tarjeta: nota a la izquierda, flecha hacia la tarjeta */
+    .gia-pagina.gia-packs .gia-pack:first-child .gia-pack__nota { right: calc(100% + .6rem); top: 4.5rem; width: clamp(5.5rem, calc(50vw - 488px - 1.2rem), 8rem); align-items: flex-end; text-align: right; transform: rotate(-3deg); }
+    .gia-pagina.gia-packs .gia-pack:first-child .gia-pack__nota svg { margin-top: .35rem; }
+    /* ultima tarjeta: nota a la derecha, flecha espejada */
+    .gia-pagina.gia-packs .gia-pack:last-child:not(:first-child) .gia-pack__nota { left: calc(100% + .6rem); top: 4.5rem; width: clamp(5.5rem, calc(50vw - 488px - 1.2rem), 8rem); align-items: flex-start; text-align: left; transform: rotate(2.5deg); }
+    .gia-pagina.gia-packs .gia-pack:last-child:not(:first-child) .gia-pack__nota svg { margin-top: .35rem; transform: scaleX(-1); }
+    /* tarjetas del medio: nota arriba, flecha hacia abajo */
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota { bottom: calc(100% + .1rem); left: 50%; width: 14rem; margin-left: -7rem; align-items: center; text-align: center; transform: rotate(-1.5deg); }
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota .gia-nota-lado { display: none; }
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota .gia-nota-bajo { display: flex; flex-direction: column; flex: 0 0 auto; width: 3rem; height: 3.6rem; margin-top: .1rem; }
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota .gia-nota-bajo svg { width: 100%; margin-top: 0; }
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota .gia-nb-cuerpo { flex: 1 1 0; height: auto; }
+    .gia-pagina.gia-packs .gia-pack:not(:first-child):not(:last-child) .gia-pack__nota .gia-nb-punta { flex: 0 0 auto; height: .9rem; }
+  }
+  @media (min-width: 768px) {
+    .gia-pagina.gia-packs .gia-productos { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .gia-pagina.gia-packs .gia-productos h2 { font-size: 3rem; }
+    .gia-pagina.gia-packs .gia-pack__foto { aspect-ratio: 1 / 1; }
+    .gia-pagina.gia-packs .gia-productos__grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 19rem)); }
+  }
