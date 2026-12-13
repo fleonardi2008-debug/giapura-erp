@@ -14,7 +14,7 @@ export function ExportarRedchat() {
     try {
       const res = await fetch("/api/pedidos-envios/redchat", { method: "POST" });
       if (res.status === 204) {
-        toast.info("No hay pedidos de Andreani pagados y pendientes para exportar");
+        toast.info("No hay pedidos pagados y pendientes para exportar");
         return;
       }
       if (!res.ok || !res.headers.get("Content-Type")?.startsWith("text/csv")) throw new Error();

@@ -4,7 +4,7 @@ import { csvRedchat } from "@/lib/redchat";
 import { requireOwnerSession } from "@/lib/session";
 
 /**
- * Descarga los pedidos de /envios por Andreani, pagados y pendientes, para importarlos en RedChat,
+ * Descarga los pedidos de /envios (Andreani y Flex), pagados y pendientes, para importarlos en RedChat,
  * y los pasa a Preparado para que no vuelvan a salir en el próximo archivo.
  * Es POST porque cambia datos.
  */
@@ -14,7 +14,7 @@ export async function POST() {
   const pedidos = await prisma.zonaSurPedido.findMany({
     where: {
       canal: "ENVIOS",
-      metodoEntrega: "ANDREANI",
+      metodoEntrega: { in: ["ANDREANI", "FLEX"] },
       estado: "PENDIENTE",
       OR: [{ metodoPago: { not: "TARJETA" } }, { pagadoAt: { not: null } }],
     },

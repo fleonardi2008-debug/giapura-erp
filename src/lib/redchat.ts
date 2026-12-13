@@ -7,6 +7,7 @@ export type PedidoRedchat = {
   clienteEmail: string;
   clienteTelefono: string;
   clienteDni: string | null;
+  metodoEntrega: string;
   andreaniModalidad: string | null;
   envioCalle: string | null;
   envioNumero: string | null;
@@ -64,6 +65,9 @@ export function csvRedchat(pedidos: PedidoRedchat[]): string {
   const filas = pedidos.flatMap((p) => {
     const numero = `#GIA-${p.id.slice(-6).toUpperCase()}`;
     const fecha = p.createdAt.toISOString().replace("T", " ").replace(/\.\d+Z$/, " +0000");
+    const flex = p.metodoEntrega === "FLEX";
+    // RedChat solo reconoce el carrier escrito exactamente así, en minúsculas.
+    const carrier = flex ? "envialo_flex" : "andreani";
     const telefono = telefonoInternacional(p.clienteTelefono);
     const calle = [p.envioCalle, p.envioNumero].filter(Boolean).join(" ");
     const direccion: Record<string, string> = {
@@ -89,15 +93,14 @@ export function csvRedchat(pedidos: PedidoRedchat[]): string {
       Shipping: String(Number(p.costoEnvio)),
       Taxes: "0",
       Total: String(Number(p.total)),
-      "Shipping Method": p.andreaniModalidad === "SUCURSAL" ? "Andreani a sucursal" : "Andreani a domicilio",
+      "Shipping Method": flex ? "Flex a domicilio" : p.andreaniModalidad === "SUCURSAL" ? "Andreani a sucursal" : "Andreani a domicilio",
       "Created at": fecha,
-      Notes: [p.puntoElegido, `DNI: ${p.clienteDni ?? ""}`, p.envioIndicaciones].filter(Boolean).join(" - "),
+      Notes: [p.puntoElegido, p.clienteDni && `DNI: ${p.clienteDni}`, p.envioIndicaciones].filter(Boolean).join(" - "),
       "Payment Method": "Mercado Pago",
       Phone: telefono,
       Id: p.id,
-      // RedChat solo reconoce el carrier escrito así, en minúsculas.
-      Carrier: "andreani",
-      "Shipping Carrier": "andreani",
+      Carrier: carrier,
+      "Shipping Carrier": carrier,
     };
     for (const [clave, valor] of Object.entries(direccion)) {
       pedido[`Billing ${clave}`] = valor;
