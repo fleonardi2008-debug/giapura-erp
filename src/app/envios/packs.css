@@ -86,3 +86,8 @@
     .gia-pagina.gia-packs .gia-pack__foto { aspect-ratio: 1 / 1; }
     .gia-pagina.gia-packs .gia-productos__grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 19rem)); }
   }
+
+
+.gia-cajon { animation: gia-cajon .3s cubic-bezier(.16,1,.3,1); }
+@keyframes gia-cajon { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .gia-cajon { animation: none; } }

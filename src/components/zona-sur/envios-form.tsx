@@ -11,19 +11,13 @@ import { NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
+import { CarritoLateral } from "./carrito-lateral";
+import { FichaPack } from "./ficha-pack";
+import type { Pack } from "./pack";
 import { SeccionPacks } from "./seccion-packs";
 import { SelectorSucursal } from "./selector-sucursal";
 import { BOTON_CANTIDAD, CAMPO, Paso, Revelar, TarjetaOpcion, moneyAR } from "./pedido-form";
 
-type Pack = {
-  id: string;
-  nombre: string;
-  precio: number;
-  tachado: number | null;
-  imagenUrl: string | null;
-  imagenPosicion: string;
-  imagenZoom: number;
-};
 type Config = {
   flexPrecio: number;
   domicilioPrecio: number;
@@ -41,6 +35,8 @@ type Config = {
   /** Hay clave de Mercado Pago cargada: se puede pagar con tarjeta */
   tarjetaActiva: boolean;
 };
+
+type Vista = null | { tipo: "pack"; id: string } | { tipo: "carrito" } | { tipo: "pedido" };
 
 export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pack[] }) {
   const [cantidades, setCantidades] = useState<Record<string, number>>({});
@@ -62,15 +58,16 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [sucursal, setSucursal] = useState<{ cp: string; s: Sucursal } | null>(null);
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
-  // El pedido (datos, envío y pago) se abre recién cuando la persona toca "Comprar".
-  const [abierto, setAbierto] = useState(false);
+  // Lo que está abierto encima de la página: la ficha de un pack, el carrito o el pedido (datos, envío y pago).
+  const [vista, setVista] = useState<Vista>(null);
+  const hayVista = vista !== null;
 
   useEffect(() => {
-    if (!abierto) return;
+    if (!hayVista) return;
     document.body.style.overflow = "hidden";
-    // El botón "atrás" del celular cierra el pedido en lugar de salir de la página.
-    history.pushState({ pedido: true }, "");
-    const cerrar = () => setAbierto(false);
+    // El botón "atrás" del celular cierra lo abierto en lugar de salir de la página.
+    history.pushState({ abierto: true }, "");
+    const cerrar = () => setVista(null);
     const tecla = (e: KeyboardEvent) => e.key === "Escape" && history.back();
     window.addEventListener("popstate", cerrar);
     window.addEventListener("keydown", tecla);
@@ -79,7 +76,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       window.removeEventListener("popstate", cerrar);
       window.removeEventListener("keydown", tecla);
     };
-  }, [abierto]);
+  }, [hayVista]);
+  const cerrarVista = () => history.back();
   // Se cobra por Mercado Pago. La transferencia queda solo como respaldo si no hay clave cargada.
   const conTarjeta = config.tarjetaActiva;
 
@@ -113,6 +111,12 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   function cambiar(id: string, delta: number) {
     setCantidades((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + delta) }));
   }
+  // Al agregar desde la página o desde la ficha se abre el carrito, como en la tienda original.
+  function agregar(id: string, cantidad: number) {
+    cambiar(id, cantidad);
+    setVista({ tipo: "carrito" });
+  }
+  const packAbierto = vista?.tipo === "pack" ? packs.find((p) => p.id === vista.id) : undefined;
 
   // Pedido ya escrito para mandárselo a Fran por WhatsApp: se abre al confirmar, el cliente solo toca "enviar".
   function mensaje() {
@@ -238,10 +242,37 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
 
   return (
     <form action={enviar} id="gia-productos" className="scroll-mt-4">
-      <SeccionPacks packs={packs} cantidades={cantidades} onCambiar={cambiar} />
+      <SeccionPacks
+        packs={packs}
+        cantidades={cantidades}
+        onCambiar={cambiar}
+        onAgregar={agregar}
+        onVer={(id) => setVista({ tipo: "pack", id })}
+      />
+
+      {packAbierto && (
+        <FichaPack
+          key={packAbierto.id}
+          pack={packAbierto}
+          otros={packs.filter((p) => p.id !== packAbierto.id)}
+          whatsapp={config.whatsappContacto}
+          onAgregar={agregar}
+          onVer={(id) => setVista({ tipo: "pack", id })}
+          onCerrar={cerrarVista}
+        />
+      )}
+      {vista?.tipo === "carrito" && (
+        <CarritoLateral
+          packs={packs}
+          cantidades={cantidades}
+          onCambiar={cambiar}
+          onCerrar={cerrarVista}
+          onPagar={() => setVista({ tipo: "pedido" })}
+        />
+      )}
 
       <div
-        className={cn(abierto ? "fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" : "hidden")}
+        className={cn(vista?.tipo === "pedido" ? "fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" : "hidden")}
         role="dialog"
         aria-modal="true"
         aria-label="Tu pedido"
@@ -249,7 +280,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         <div className="mx-auto max-w-2xl space-y-8 px-4 pt-4 sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-3xl">Tu pedido</h2>
-            <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={() => history.back()}>
+            <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={cerrarVista}>
               Seguir mirando
             </Button>
           </div>
@@ -387,7 +418,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         </div>
       </div>
 
-      {!abierto && unidades > 0 && (
+      {!hayVista && unidades > 0 && (
         <div className="gia-aparece fixed inset-x-0 bottom-0 z-[90] border-t border-[var(--border)] bg-[var(--background)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-14px_32px_-18px_rgba(74,28,5,0.5)] backdrop-blur-md">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
             <span className="text-sm" aria-live="polite">
@@ -396,8 +427,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
               </span>
               <span className="text-xl font-semibold tabular-nums">{moneyAR(subtotal)}</span>
             </span>
-            <Button type="button" size="lg" className="h-12 rounded-full px-10 text-base" onClick={() => setAbierto(true)}>
-              Comprar
+            <Button type="button" size="lg" className="h-12 rounded-full px-10 text-base" onClick={() => setVista({ tipo: "carrito" })}>
+              Ver carrito
             </Button>
           </div>
         </div>

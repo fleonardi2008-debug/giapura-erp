@@ -2,26 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { INFO_PACK, tipoDePack } from "@/lib/packs-info";
 import { cn } from "@/lib/utils";
+import { FotoPack } from "./foto-pack";
+import type { Pack } from "./pack";
 import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
-
-type Pack = {
-  id: string;
-  nombre: string;
-  precio: number;
-  tachado: number | null;
-  imagenUrl: string | null;
-  imagenPosicion: string;
-  imagenZoom: number;
-};
-
-/** Texto de la flecha y cartel de cada pack, igual que en la tienda original. Se reconocen por el nombre. */
-function detalle(nombre: string): { nota: string; cartel?: string } {
-  const n = nombre.toLowerCase();
-  if (n.includes("cacao") && n.includes("100%")) return { nota: "El balance perfecto", cartel: "Más elegido" };
-  if (n.includes("cacao")) return { nota: "Para los amantes del chocolate" };
-  return { nota: "Para los que aman lo simple" };
-}
 
 function Flecha({ nota }: { nota: string }) {
   return (
@@ -50,10 +35,14 @@ export function SeccionPacks({
   packs,
   cantidades,
   onCambiar,
+  onAgregar,
+  onVer,
 }: {
   packs: Pack[];
   cantidades: Record<string, number>;
   onCambiar: (id: string, delta: number) => void;
+  onAgregar: (id: string, cantidad: number) => void;
+  onVer: (id: string) => void;
 }) {
   const fila = useRef<HTMLDivElement>(null);
   const [punto, setPunto] = useState(0);
@@ -89,32 +78,28 @@ export function SeccionPacks({
           <div ref={fila} className="gia-productos__grid">
             {packs.map((p) => {
               const cantidad = cantidades[p.id] ?? 0;
-              const { nota, cartel } = detalle(p.nombre);
+              const { flecha, cartel } = INFO_PACK[tipoDePack(p.nombre)];
               return (
                 <div key={p.id} className={cn("gia-pack", cartel && "gia-pack--destacada")}>
-                  <Flecha nota={nota} />
+                  <Flecha nota={flecha} />
                   <div className="gia-pack__foto">
-                    {p.imagenUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.imagenUrl}
-                        alt={p.nombre}
-                        style={{ objectPosition: p.imagenPosicion, transform: `scale(${p.imagenZoom})`, transformOrigin: p.imagenPosicion }}
-                      />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/inicio/frasco-bandera-v2.jpg" alt={p.nombre} />
-                    )}
+                    <button type="button" className="block h-full w-full cursor-pointer" onClick={() => onVer(p.id)} aria-label={`Ver ${p.nombre}`}>
+                      <FotoPack pack={p} />
+                    </button>
                     {cartel && <span className="gia-pack__badge">{cartel}</span>}
                   </div>
-                  <h3 className="gia-pack__titulo">{p.nombre}</h3>
+                  <h3 className="gia-pack__titulo">
+                    <button type="button" className="cursor-pointer" onClick={() => onVer(p.id)}>
+                      {p.nombre}
+                    </button>
+                  </h3>
                   <p className="gia-pack__precio">
                     <strong>{moneyAR(p.precio)}</strong>
                     {p.tachado && p.tachado > p.precio && <s>{moneyAR(p.tachado)}</s>}
                   </p>
                   <div className="relative z-[2] mt-auto pt-1">
                     {cantidad === 0 ? (
-                      <button type="button" className="gia-boton gia-boton--solid" onClick={() => onCambiar(p.id, 1)}>
+                      <button type="button" className="gia-boton gia-boton--solid" onClick={() => onAgregar(p.id, 1)}>
                         <span className="gia-boton__txt">Agregar al carrito</span>
                         <span className="gia-boton__flecha" aria-hidden="true">
                           →
