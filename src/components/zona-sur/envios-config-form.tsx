@@ -13,6 +13,8 @@ type Config = {
   flexPrecio: string;
   domicilioPrecio: string;
   domicilioTachado: string;
+  flexTachado: string;
+  sucursalTachado: string;
   sucursalPrecio: string;
   flexPlazo: string;
   andreaniPlazo: string;
@@ -68,7 +70,9 @@ export function EnviosConfigForm({ config, packs }: { config: Config; packs: Pac
           {campo("enviosFlexPrecio", "Flex", config.flexPrecio)}
           {campo("enviosDomicilioPrecio", "Andreani a domicilio", config.domicilioPrecio)}
           {campo("enviosSucursalPrecio", "Andreani a sucursal", config.sucursalPrecio)}
-          {campo("enviosDomicilioTachado", "A domicilio: precio tachado (0 = sin tachar)", config.domicilioTachado)}
+          {campo("enviosFlexTachado", "Flex: precio tachado (0 = sin tachar)", config.flexTachado)}
+          {campo("enviosDomicilioTachado", "A domicilio: precio tachado", config.domicilioTachado)}
+          {campo("enviosSucursalTachado", "A sucursal: precio tachado", config.sucursalTachado)}
           {campo("enviosFlexPlazo", "Plazo de Flex", config.flexPlazo)}
           {campo("enviosAndreaniPlazo", "Plazo de Andreani", config.andreaniPlazo)}
           <div className="space-y-2 sm:col-span-3">

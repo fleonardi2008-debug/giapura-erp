@@ -185,9 +185,11 @@ export async function guardarEnviosConfig(formData: FormData) {
     if (n === null || n === "mal") return { error: "Completá los tres precios de envío con números." };
     envio[clave] = n;
   }
-  const tachadoDomicilio = numero(String(formData.get("enviosDomicilioTachado") ?? ""));
-  if (tachadoDomicilio === "mal") return { error: "El precio tachado del envío no es válido." };
-  envio.enviosDomicilioTachado = tachadoDomicilio ?? 0;
+  for (const clave of ["enviosFlexTachado", "enviosDomicilioTachado", "enviosSucursalTachado"]) {
+    const n = numero(String(formData.get(clave) ?? ""));
+    if (n === "mal") return { error: "Un precio tachado del envío no es válido." };
+    envio[clave] = n ?? 0;
+  }
   const rangos = String(formData.get("enviosCpAmba") ?? "").trim();
   const malas = lineasCpInvalidas(rangos);
   if (malas.length > 0) return { error: `No entiendo esta línea de códigos postales: "${malas[0]}". Formato: 1000-1499 o 1878` };

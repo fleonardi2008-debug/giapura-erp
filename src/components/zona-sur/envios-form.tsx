@@ -27,6 +27,8 @@ type Config = {
   domicilioPrecio: number;
   /** Precio tachado de Andreani a domicilio (0 = no hay) */
   domicilioTachado: number;
+  flexTachado: number;
+  sucursalTachado: number;
   sucursalPrecio: number;
   flexPlazo: string;
   andreaniPlazo: string;
@@ -70,6 +72,11 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     { forma: "DOMICILIO", precio: config.domicilioPrecio, plazo: config.andreaniPlazo, detalle: "Andreani te lo lleva a tu domicilio." },
     { forma: "SUCURSAL", precio: config.sucursalPrecio, plazo: config.andreaniPlazo, detalle: "Retirás en la sucursal de Andreani más cercana." },
   ];
+  const tachadoDe: Record<FormaEnvio, number> = {
+    FLEX: config.flexTachado,
+    DOMICILIO: config.domicilioTachado,
+    SUCURSAL: config.sucursalTachado,
+  };
   const elegida = opciones.find((o) => o.forma === formaVigente);
 
   const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
@@ -281,8 +288,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
               <TarjetaOpcion key={o.forma} activo={formaVigente === o.forma} onClick={() => setForma(o.forma)}>
                 <span className="flex flex-wrap items-baseline gap-x-2 font-medium">
                   <span>{NOMBRE_FORMA[o.forma]}</span>
-                  {o.forma === "DOMICILIO" && config.domicilioTachado > o.precio && (
-                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(config.domicilioTachado)}</span>
+                  {tachadoDe[o.forma] > o.precio && (
+                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(tachadoDe[o.forma])}</span>
                   )}
                   <span>{moneyAR(o.precio)}</span>
                 </span>
