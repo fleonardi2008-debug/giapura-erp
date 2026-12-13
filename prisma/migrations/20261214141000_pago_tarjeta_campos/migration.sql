@@ -1,0 +1,2 @@
+ALTER TABLE "ZonaSurPedido" ADD COLUMN "pagadoAt" TIMESTAMP(3);
+ALTER TABLE "ZonaSurPedido" ADD COLUMN "mpPagoId" TEXT;

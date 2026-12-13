@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { mercadoPagoActivo } from "@/lib/mercadopago";
 import { EnviosPedidoForm } from "@/components/zona-sur/envios-form";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export default async function EnviosPage() {
           cbuAlias: config.cbuAlias,
           titularCuenta: config.titularCuenta,
           whatsappContacto: config.whatsappContacto,
+          tarjetaActiva: mercadoPagoActivo(),
         }}
         packs={packs.map((p) => ({
           id: p.id,

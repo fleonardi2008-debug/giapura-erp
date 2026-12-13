@@ -31,6 +31,7 @@ const ENTREGA_LABEL: Record<string, string> = {
 const PAGO_LABEL: Record<string, string> = {
   TRANSFERENCIA: "Transferencia",
   EFECTIVO: "Efectivo",
+  TARJETA: "Tarjeta",
 };
 
 /** Lista de pedidos de Zona Sur o de Desafío Eco YPF (cada página tiene su lista, no se mezclan). */
@@ -185,6 +186,12 @@ export async function ListaPedidosZonaSur({
                   </TableCell>
                   <TableCell data-label="Pago" className="text-sm">
                     <div>{PAGO_LABEL[pedido.metodoPago] ?? pedido.metodoPago}</div>
+                    {pedido.metodoPago === "TARJETA" &&
+                      (pedido.pagadoAt ? (
+                        <div className="text-xs font-semibold text-green-700">PAGADO</div>
+                      ) : (
+                        <div className="text-xs font-semibold text-destructive">SIN PAGAR</div>
+                      ))}
                     {pedido.comprobanteUrl && (
                       <a href={enlaceComprobante(pedido.comprobanteUrl)} target="_blank" rel="noopener noreferrer" className="text-xs underline">
                         Ver comprobante

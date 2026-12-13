@@ -78,6 +78,11 @@ export default async function AndreaniPage({ searchParams }: { searchParams: Pro
                       {pedido.envioAConfirmar
                         ? " (sin envío: a confirmar)"
                         : ` (incluye envío $${Number(pedido.costoEnvio).toLocaleString("es-AR")})`}
+                      {pedido.metodoPago === "TARJETA" && (
+                        <strong className={pedido.pagadoAt ? "text-green-700" : "text-destructive"}>
+                          {pedido.pagadoAt ? " · Tarjeta: PAGADO" : " · Tarjeta: SIN PAGAR (no lo despaches)"}
+                        </strong>
+                      )}
                       {pedido.comprobanteUrl && (
                         <>
                           {" · "}

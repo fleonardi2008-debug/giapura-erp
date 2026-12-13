@@ -36,6 +36,8 @@ type Config = {
   cbuAlias: string | null;
   titularCuenta: string | null;
   whatsappContacto: string;
+  /** Hay clave de Mercado Pago cargada: se puede pagar con tarjeta */
+  tarjetaActiva: boolean;
 };
 
 export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pack[] }) {
@@ -56,6 +58,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [forma, setForma] = useState<FormaEnvio | "">("");
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
+  const [pago, setPago] = useState<"TRANSFERENCIA" | "TARJETA">("TRANSFERENCIA");
+  const conTarjeta = config.tarjetaActiva && pago === "TARJETA";
 
   const poner = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDatos((d) => ({ ...d, [campo]: e.target.value }));
@@ -131,6 +135,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     const items = packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ skuId: p.id, cantidad: cantidades[p.id] }));
     formData.set("items", JSON.stringify(items));
     formData.set("forma", formaVigente);
+    formData.set("metodoPago", conTarjeta ? "TARJETA" : "TRANSFERENCIA");
 
     startTransition(async () => {
       try {
@@ -146,6 +151,11 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         const res = await crearPedidoEnvios(formData);
         if (res?.error) {
           toast.error(res.error);
+          return;
+        }
+        if (res && "pagarEn" in res && res.pagarEn) {
+          // A pagar en Mercado Pago; al volver se confirma y se abre WhatsApp.
+          window.location.href = res.pagarEn;
           return;
         }
         setEnviado(true);
@@ -308,21 +318,34 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       </Revelar>
 
       <Revelar className="space-y-4">
-        <Paso n={4} titulo="Pago por transferencia" />
-        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          {config.cbuAlias ? (
-            <p className="text-sm">
-              Transferí <strong>{moneyAR(total)}</strong> a: <strong>{config.cbuAlias}</strong>
-              {config.titularCuenta && <> — {config.titularCuenta}</>}
-            </p>
-          ) : (
-            <p className="text-sm text-[var(--muted-foreground)]">Te pasamos el alias por WhatsApp apenas mandes el pedido.</p>
-          )}
-          <div className="space-y-2">
-            <Label htmlFor="comprobante">Comprobante de la transferencia</Label>
-            <Input id="comprobante" name="comprobante" type="file" accept="image/*" className="h-12 pt-2.5 text-base" required />
+        <Paso n={4} titulo={config.tarjetaActiva ? "¿Cómo pagás?" : "Pago por transferencia"} />
+        {config.tarjetaActiva && (
+          <div className="space-y-3" role="radiogroup" aria-label="Cómo pagás">
+            <TarjetaOpcion activo={pago === "TRANSFERENCIA"} onClick={() => setPago("TRANSFERENCIA")}>
+              <span className="font-medium">Transferencia</span>
+            </TarjetaOpcion>
+            <TarjetaOpcion activo={pago === "TARJETA"} onClick={() => setPago("TARJETA")}>
+              <span className="font-medium">Tarjeta de crédito o débito</span>
+              <span className="text-sm text-[var(--muted-foreground)]">Pagás en Mercado Pago de forma segura.</span>
+            </TarjetaOpcion>
           </div>
-        </div>
+        )}
+        {!conTarjeta && (
+          <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+            {config.cbuAlias ? (
+              <p className="text-sm">
+                Transferí <strong>{moneyAR(total)}</strong> a: <strong>{config.cbuAlias}</strong>
+                {config.titularCuenta && <> — {config.titularCuenta}</>}
+              </p>
+            ) : (
+              <p className="text-sm text-[var(--muted-foreground)]">Te pasamos el alias por WhatsApp apenas mandes el pedido.</p>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="comprobante">Comprobante de la transferencia</Label>
+              <Input id="comprobante" name="comprobante" type="file" accept="image/*" className="h-12 pt-2.5 text-base" required />
+            </div>
+          </div>
+        )}
       </Revelar>
 
       <Revelar className="space-y-4">
@@ -348,7 +371,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           </span>
         </div>
         <Button type="submit" size="lg" disabled={pending} className="h-12 w-full rounded-full text-base">
-          {pending ? "Enviando..." : "Confirmar pedido y mandarlo por WhatsApp"}
+          {pending ? "Enviando..." : conTarjeta ? "Pagar con tarjeta" : "Confirmar pedido y mandarlo por WhatsApp"}
         </Button>
       </div>
     </form>

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cpEnAmba, lineasCpInvalidas } from "@/lib/envios";
+import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 
 const itemsSchema = z
   .array(z.object({ skuId: z.string().min(1), cantidad: z.coerce.number().int().positive() }))
@@ -67,8 +68,11 @@ export async function crearPedidoEnvios(formData: FormData) {
   const dni = d.dni.replace(/\D/g, "");
   if (!flex && (dni.length < 7 || dni.length > 9)) return { error: "Andreani pide el DNI de quien recibe" };
 
+  // Con tarjeta se paga en Mercado Pago; con transferencia se sube el comprobante.
+  const tarjeta = campo("metodoPago") === "TARJETA";
+  if (tarjeta && !mercadoPagoActivo()) return { error: "Por ahora no se puede pagar con tarjeta. Elegí transferencia." };
   const comprobante = formData.get("comprobante");
-  if (!(comprobante instanceof File && comprobante.size > 0)) {
+  if (!tarjeta && !(comprobante instanceof File && comprobante.size > 0)) {
     return { error: "Falta subir el comprobante de la transferencia" };
   }
 
@@ -101,18 +105,20 @@ export async function crearPedidoEnvios(formData: FormData) {
   );
   const total = itemsParaCrear.reduce((a, i) => a + i.subtotal, 0) + costoEnvio;
 
-  let comprobanteUrl: string;
-  try {
-    // El almacén es privado: se guarda la ruta del archivo y se lo ve desde /api/comprobante (solo dueño).
-    const subido = await put(`zona-sur/comprobantes/envios-${Date.now()}.jpg`, comprobante, {
-      access: "private",
-      addRandomSuffix: true,
-      contentType: comprobante.type || "image/jpeg",
-    });
-    comprobanteUrl = subido.pathname;
-  } catch (error) {
-    console.error("No se pudo subir el comprobante", error);
-    return { error: "No pudimos subir el comprobante. Probá con otra foto o con una captura de pantalla." };
+  let comprobanteUrl: string | null = null;
+  if (!tarjeta && comprobante instanceof File) {
+    try {
+      // El almacén es privado: se guarda la ruta del archivo y se lo ve desde /api/comprobante (solo dueño).
+      const subido = await put(`zona-sur/comprobantes/envios-${Date.now()}.jpg`, comprobante, {
+        access: "private",
+        addRandomSuffix: true,
+        contentType: comprobante.type || "image/jpeg",
+      });
+      comprobanteUrl = subido.pathname;
+    } catch (error) {
+      console.error("No se pudo subir el comprobante", error);
+      return { error: "No pudimos subir el comprobante. Probá con otra foto o con una captura de pantalla." };
+    }
   }
 
   const calleYNumero = [d.calle, d.numero].filter(Boolean).join(" ");
@@ -122,7 +128,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       ? `${[calleYNumero, d.piso, d.ciudad, d.provincia].filter(Boolean).join(", ")} (CP ${cp})`
       : `A sucursal de Andreani — CP ${cp} (vive en ${calleYNumero}, ${d.ciudad})`;
 
-  await prisma.zonaSurPedido.create({
+  const pedido = await prisma.zonaSurPedido.create({
     data: {
       clienteNombre: d.clienteNombre,
       clienteEmail: d.clienteEmail,
@@ -139,7 +145,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       envioCp: String(cp),
       envioCiudad: d.ciudad,
       envioProvincia: d.provincia || null,
-      metodoPago: "TRANSFERENCIA",
+      metodoPago: tarjeta ? "TARJETA" : "TRANSFERENCIA",
       comprobanteUrl,
       descuento: 0,
       costoEnvio,
@@ -151,7 +157,22 @@ export async function crearPedidoEnvios(formData: FormData) {
 
   revalidatePath("/pedidos-envios");
   revalidatePath("/pedidos-zona-sur/andreani");
-  return { success: true };
+  if (!tarjeta) return { success: true };
+
+  try {
+    const pagarEn = await crearCobro({
+      id: pedido.id,
+      email: d.clienteEmail,
+      items: itemsParaCrear,
+      costoEnvio,
+    });
+    return { success: true, pagarEn };
+  } catch (error) {
+    console.error("No se pudo crear el cobro en Mercado Pago", error);
+    // Sin cobro no hay pedido: se borra para que no quede cargado algo que nadie puede pagar.
+    await prisma.zonaSurPedido.delete({ where: { id: pedido.id } });
+    return { error: "No pudimos abrir el pago con tarjeta. Probá de nuevo o elegí transferencia." };
+  }
 }
 
 /** Guarda precios de los packs, precios y plazos de envío y la zona de Flex. */

@@ -581,6 +581,7 @@ enum ZonaSurMetodoEntrega {
 enum ZonaSurMetodoPago {
   TRANSFERENCIA
   EFECTIVO
+  TARJETA
 }
 
 enum ZonaSurEstado {
@@ -660,6 +661,8 @@ model ZonaSurPedido {
   puntoElegido   String? // copia del texto del punto vigente al momento del pedido
   colegioDia     String? // solo si metodoEntrega = COLEGIO: el día elegido, tal cual figuraba en la config
   metodoPago     ZonaSurMetodoPago
+  pagadoAt       DateTime? // solo tarjeta: cuándo Mercado Pago confirmó el pago (vacío = sin pagar)
+  mpPagoId       String?
   comprobanteUrl String? // solo si metodoPago = TRANSFERENCIA
   pagaCon        Decimal?             @db.Decimal(14, 2) // solo si metodoPago = EFECTIVO, para saber cuánto vuelto llevar
   descuento      Decimal              @default(0) @db.Decimal(14, 2) // descuento por pagar en efectivo, ya restado del total
