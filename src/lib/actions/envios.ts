@@ -68,9 +68,11 @@ export async function crearPedidoEnvios(formData: FormData) {
   const dni = d.dni.replace(/\D/g, "");
   if (!flex && (dni.length < 7 || dni.length > 9)) return { error: "Andreani pide el DNI de quien recibe" };
 
-  // Con tarjeta se paga en Mercado Pago; con transferencia se sube el comprobante.
-  const tarjeta = campo("metodoPago") === "TARJETA";
-  if (tarjeta && !mercadoPagoActivo()) return { error: "Por ahora no se puede pagar con tarjeta. Elegí transferencia." };
+  // Se cobra por Mercado Pago; la transferencia con comprobante queda solo como respaldo si no hay clave cargada.
+  const tarjeta = mercadoPagoActivo();
+  if (!tarjeta && campo("metodoPago") === "TARJETA") {
+    return { error: "Por ahora no se puede pagar con Mercado Pago. Recargá la página." };
+  }
   const comprobante = formData.get("comprobante");
   if (!tarjeta && !(comprobante instanceof File && comprobante.size > 0)) {
     return { error: "Falta subir el comprobante de la transferencia" };
@@ -171,7 +173,7 @@ export async function crearPedidoEnvios(formData: FormData) {
     console.error("No se pudo crear el cobro en Mercado Pago", error);
     // Sin cobro no hay pedido: se borra para que no quede cargado algo que nadie puede pagar.
     await prisma.zonaSurPedido.delete({ where: { id: pedido.id } });
-    return { error: "No pudimos abrir el pago con tarjeta. Probá de nuevo o elegí transferencia." };
+    return { error: "No pudimos abrir el pago con Mercado Pago. Probá de nuevo en un momento." };
   }
 }
 

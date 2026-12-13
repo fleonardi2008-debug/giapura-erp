@@ -55,7 +55,7 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
         pedido.envioIndicaciones ? `📝 Indicaciones: ${pedido.envioIndicaciones}` : null,
         pedido.clienteDni ? `🪪 DNI: ${pedido.clienteDni}` : null,
         "",
-        `💳 Pagado con tarjeta por Mercado Pago: ${plata(Number(pedido.total))}`,
+        `💳 Pagado por Mercado Pago: ${plata(Number(pedido.total))}`,
         `📱 Teléfono: ${pedido.clienteTelefono}`,
         `✉️ Mail: ${pedido.clienteEmail}`,
       ]
@@ -78,7 +78,7 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
             ? "Recibimos tu pedido. Mandanos el detalle por WhatsApp."
             : enProceso
               ? "Mercado Pago todavía lo está revisando. Cuando se apruebe, preparamos tu pedido."
-              : "No se te cobró este pedido. Podés volver a intentarlo o elegir transferencia."}
+              : "No se te cobró este pedido. Podés volver a intentarlo."}
         </p>
         {url && <IrAWhatsapp url={url} />}
         {!aprobado && !enProceso && (

@@ -58,8 +58,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [forma, setForma] = useState<FormaEnvio | "">("");
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
-  const [pago, setPago] = useState<"TRANSFERENCIA" | "TARJETA">("TRANSFERENCIA");
-  const conTarjeta = config.tarjetaActiva && pago === "TARJETA";
+  // Se cobra por Mercado Pago. La transferencia queda solo como respaldo si no hay clave cargada.
+  const conTarjeta = config.tarjetaActiva;
 
   const poner = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDatos((d) => ({ ...d, [campo]: e.target.value }));
@@ -318,16 +318,13 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       </Revelar>
 
       <Revelar className="space-y-4">
-        <Paso n={4} titulo={config.tarjetaActiva ? "¿Cómo pagás?" : "Pago por transferencia"} />
-        {config.tarjetaActiva && (
-          <div className="space-y-3" role="radiogroup" aria-label="Cómo pagás">
-            <TarjetaOpcion activo={pago === "TRANSFERENCIA"} onClick={() => setPago("TRANSFERENCIA")}>
-              <span className="font-medium">Transferencia</span>
-            </TarjetaOpcion>
-            <TarjetaOpcion activo={pago === "TARJETA"} onClick={() => setPago("TARJETA")}>
-              <span className="font-medium">Mercado Pago: tarjeta o dinero en cuenta</span>
-              <span className="text-sm text-[var(--muted-foreground)]">Crédito, débito o tu saldo de Mercado Pago, de forma segura.</span>
-            </TarjetaOpcion>
+        <Paso n={4} titulo={conTarjeta ? "Pago" : "Pago por transferencia"} />
+        {conTarjeta && (
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm">
+            <p className="font-medium">Pagás con Mercado Pago</p>
+            <p className="text-[var(--muted-foreground)]">
+              Crédito, débito o tu saldo de Mercado Pago, de forma segura. Al tocar el botón de abajo se abre la pantalla de pago.
+            </p>
           </div>
         )}
         {!conTarjeta && (
