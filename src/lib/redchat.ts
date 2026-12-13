@@ -52,7 +52,7 @@ const COLUMNAS = [
   "Billing Name", "Billing Street", "Billing Address1", "Billing Address2", "Billing Company", "Billing City",
   "Billing Zip", "Billing Province", "Billing Country", "Billing Phone", "Shipping Name", "Shipping Street",
   "Shipping Address1", "Shipping Address2", "Shipping Company", "Shipping City", "Shipping Zip", "Shipping Province",
-  "Shipping Country", "Shipping Phone", "Notes", "Payment Method", "Phone", "Id", "Carrier", "Shipping Carrier",
+  "Shipping Country", "Shipping Phone", "Notes", "Payment Method", "Phone", "Id", "Carrier", "Shipping Carrier", "Sucursal",
 ];
 
 function celda(valor: string): string {
@@ -74,7 +74,8 @@ export function csvRedchat(pedidos: PedidoRedchat[]): string {
       Name: p.clienteNombre,
       Street: calle,
       Address1: calle,
-      Address2: p.envioPiso ?? "",
+      // En retiro por sucursal va ahí la elegida, así se ve en el detalle de la orden en RedChat.
+      Address2: p.puntoElegido ?? p.envioPiso ?? "",
       Company: p.clienteDni ?? "",
       City: p.envioCiudad ?? "",
       Zip: p.envioCp ?? "",
@@ -101,6 +102,7 @@ export function csvRedchat(pedidos: PedidoRedchat[]): string {
       Id: p.id,
       Carrier: carrier,
       "Shipping Carrier": carrier,
+      Sucursal: p.puntoElegido?.replace("Sucursal Andreani: ", "") ?? "",
     };
     for (const [clave, valor] of Object.entries(direccion)) {
       pedido[`Billing ${clave}`] = valor;

@@ -167,7 +167,16 @@ export async function ListaPedidosZonaSur({
                     {(pedido.metodoEntrega === "ENVIO_ZONA" || pedido.metodoEntrega === "FLEX") && pedido.envioIndicaciones && (
                       <div className="text-xs text-muted-foreground">Indicaciones: {pedido.envioIndicaciones}</div>
                     )}
-                    {pedido.puntoElegido && <div className="text-xs text-muted-foreground">{pedido.puntoElegido}</div>}
+                    {pedido.puntoElegido && (
+                      <div
+                        className={cn(
+                          "text-xs",
+                          pedido.andreaniModalidad === "SUCURSAL" ? "max-w-64 font-semibold whitespace-normal" : "text-muted-foreground"
+                        )}
+                      >
+                        {pedido.puntoElegido}
+                      </div>
+                    )}
                     {pedido.metodoEntrega === "ANDREANI" && pedido.andreaniModalidad === "DOMICILIO" && <PasarAEnvioDomicilio pedidoId={pedido.id} />}
                     {pedido.metodoEntrega === "ENVIO_ZONA" && (
                       <a
