@@ -11,6 +11,8 @@ import { porcentajeOff } from "@/lib/impa";
 import { NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
+import { textoSucursal, type Sucursal } from "@/lib/sucursales";
+import { SelectorSucursal } from "./selector-sucursal";
 import { BOTON_CANTIDAD, CAMPO, Paso, Revelar, TarjetaOpcion, moneyAR } from "./pedido-form";
 
 type Pack = {
@@ -56,6 +58,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     clienteTelefono: "",
   });
   const [forma, setForma] = useState<FormaEnvio | "">("");
+  // Se recuerda para qué código postal se eligió: si lo cambian, hay que volver a elegir.
+  const [sucursal, setSucursal] = useState<{ cp: string; s: Sucursal } | null>(null);
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
   // El pedido (datos, envío y pago) se abre recién cuando la persona toca "Comprar".
@@ -92,7 +96,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       ? [{ forma: "FLEX" as const, precio: config.flexPrecio, plazo: config.flexPlazo, detalle: "Te lo llevamos a tu puerta (CABA y AMBA)." }]
       : []),
     { forma: "DOMICILIO", precio: config.domicilioPrecio, plazo: config.andreaniPlazo, detalle: "Andreani te lo lleva a tu domicilio." },
-    { forma: "SUCURSAL", precio: config.sucursalPrecio, plazo: config.andreaniPlazo, detalle: "Retirás en la sucursal de Andreani más cercana." },
+    { forma: "SUCURSAL", precio: config.sucursalPrecio, plazo: config.andreaniPlazo, detalle: "Retirás en la sucursal de Andreani que elijas." },
   ];
   const tachadoDe: Record<FormaEnvio, number> = {
     FLEX: config.flexTachado,
@@ -100,6 +104,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     SUCURSAL: config.sucursalTachado,
   };
   const elegida = opciones.find((o) => o.forma === formaVigente);
+  const sucursalElegida = sucursal && sucursal.cp === datos.cp.trim() ? sucursal.s : null;
 
   const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
   const unidades = Object.values(cantidades).reduce((a, c) => a + c, 0);
@@ -121,6 +126,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         .map((p) => `🥜 ${cantidades[p.id]} × ${p.nombre} (${plata(cantidades[p.id] * p.precio)})`),
       "",
       `📦 Envío: ${formaVigente ? NOMBRE_FORMA[formaVigente] : ""}${elegida ? ` (${plata(elegida.precio)})` : ""}`,
+      formaVigente === "SUCURSAL" && sucursalElegida ? `🏤 ${textoSucursal(sucursalElegida)}` : null,
       `📍 Dirección: ${calle}`,
       datos.piso.trim() ? `🏢 Piso/Depto: ${datos.piso.trim()}` : null,
       `🏙️ Localidad: ${[datos.ciudad.trim(), datos.provincia.trim()].filter(Boolean).join(", ")}`,
@@ -150,9 +156,15 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       document.getElementById("envio")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (formaVigente === "SUCURSAL" && !sucursalElegida) {
+      toast.error("Elegí en qué sucursal lo retirás");
+      document.getElementById("envio")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     const items = packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ skuId: p.id, cantidad: cantidades[p.id] }));
     formData.set("items", JSON.stringify(items));
     formData.set("forma", formaVigente);
+    if (formaVigente === "SUCURSAL" && sucursalElegida) formData.set("sucursalId", String(sucursalElegida.id));
     formData.set("metodoPago", conTarjeta ? "TARJETA" : "TRANSFERENCIA");
 
     startTransition(async () => {
@@ -356,6 +368,15 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
                 </span>
               </TarjetaOpcion>
             ))}
+          </div>
+        )}
+        {formaVigente === "SUCURSAL" && (
+          <div className="gia-aparece">
+            <SelectorSucursal
+              cp={numeroDeCodigoPostal(datos.cp)!}
+              elegida={sucursalElegida}
+              onElegir={(s) => setSucursal({ cp: datos.cp.trim(), s })}
+            />
           </div>
         )}
         {formaVigente && formaVigente !== "FLEX" && (

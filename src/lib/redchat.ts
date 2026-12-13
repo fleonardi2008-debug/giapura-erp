@@ -15,6 +15,7 @@ export type PedidoRedchat = {
   envioCp: string | null;
   envioProvincia: string | null;
   envioIndicaciones: string | null;
+  puntoElegido: string | null;
   costoEnvio: unknown;
   total: unknown;
   items: { nombre: string; cantidad: number; precioUnitario: unknown }[];
@@ -90,7 +91,7 @@ export function csvRedchat(pedidos: PedidoRedchat[]): string {
       Total: String(Number(p.total)),
       "Shipping Method": p.andreaniModalidad === "SUCURSAL" ? "Andreani a sucursal" : "Andreani a domicilio",
       "Created at": fecha,
-      Notes: [`DNI: ${p.clienteDni ?? ""}`, p.envioIndicaciones].filter(Boolean).join(" - "),
+      Notes: [p.puntoElegido, `DNI: ${p.clienteDni ?? ""}`, p.envioIndicaciones].filter(Boolean).join(" - "),
       "Payment Method": "Mercado Pago",
       Phone: telefono,
       Id: p.id,

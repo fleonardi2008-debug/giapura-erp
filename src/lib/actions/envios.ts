@@ -8,6 +8,8 @@ import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cpEnAmba, lineasCpInvalidas } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
+import sucursales from "@/lib/sucursales-andreani.json";
+import { textoSucursal, type Sucursal } from "@/lib/sucursales";
 
 const itemsSchema = z
   .array(z.object({ skuId: z.string().min(1), cantidad: z.coerce.number().int().positive() }))
@@ -67,6 +69,10 @@ export async function crearPedidoEnvios(formData: FormData) {
   }
   const dni = d.dni.replace(/\D/g, "");
   if (!flex && (dni.length < 7 || dni.length > 9)) return { error: "Andreani pide el DNI de quien recibe" };
+
+  const sucursal =
+    d.forma === "SUCURSAL" ? (sucursales as Sucursal[]).find((s) => String(s.id) === String(campo("sucursalId"))) : undefined;
+  if (d.forma === "SUCURSAL" && !sucursal) return { error: "Elegí en qué sucursal lo retirás" };
 
   // Se cobra por Mercado Pago; la transferencia con comprobante queda solo como respaldo si no hay clave cargada.
   const tarjeta = mercadoPagoActivo();
@@ -128,7 +134,7 @@ export async function crearPedidoEnvios(formData: FormData) {
     ? [calleYNumero, d.ciudad, d.provincia].filter(Boolean).join(", ")
     : d.forma === "DOMICILIO"
       ? `${[calleYNumero, d.piso, d.ciudad, d.provincia].filter(Boolean).join(", ")} (CP ${cp})`
-      : `A sucursal de Andreani — CP ${cp} (vive en ${calleYNumero}, ${d.ciudad})`;
+      : `${textoSucursal(sucursal!)} (vive en ${calleYNumero}, ${d.ciudad}, CP ${cp})`;
 
   const pedido = await prisma.zonaSurPedido.create({
     data: {
@@ -140,6 +146,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       andreaniModalidad: flex ? null : d.forma,
       clienteDni: flex ? null : dni,
       direccion,
+      puntoElegido: sucursal ? textoSucursal(sucursal) : null,
       envioCalle: d.calle,
       envioNumero: d.numero || null,
       envioPiso: d.piso || null,
