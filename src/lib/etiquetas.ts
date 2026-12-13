@@ -52,6 +52,7 @@ export const ENTREGA_LABEL: Record<ZonaSurMetodoEntrega, string> = {
   ANDREANI: "Envío por Andreani",
   RETIRO_CASA: "Retiro por la casa",
   RETIRO_IMPA: "Retiro en el IMPA",
+  FLEX: "Envío Flex",
 };
 
 /** Código corto para identificar el pedido a simple vista (ej: "K3F9Q"). */
@@ -64,7 +65,7 @@ export function destinoPedido(p: Pick<PedidoParaEtiqueta, "metodoEntrega" | "dir
     // Pedidos nuevos traen la dirección del cliente; los viejos la completaron en el link de Andreani.
     return p.direccion?.trim() ? `Andreani — ${p.direccion.trim()}` : "Andreani (datos en su link)";
   }
-  const texto = p.metodoEntrega === "ENVIO_ZONA" ? p.direccion : p.puntoElegido;
+  const texto = p.metodoEntrega === "ENVIO_ZONA" || p.metodoEntrega === "FLEX" ? p.direccion : p.puntoElegido;
   return texto?.trim() || "—";
 }
 

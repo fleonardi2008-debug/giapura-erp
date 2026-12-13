@@ -156,6 +156,8 @@ model Sku {
   // Precio de la página de Zona Sur (/zona-sur). Si está vacío se usa precioVenta (el online).
   // Se carga desde Pedidos Zona Sur → Configurar.
   precioZonaSur Decimal? @db.Decimal(14, 2)
+  precioEnvios Decimal? @db.Decimal(14, 2) // precio en la página de envíos (/envios); vacío = no se ofrece ahí
+  precioEnviosTachado Decimal? @db.Decimal(14, 2)
   precioImpa Decimal? @db.Decimal(14, 2) // precio de la página del IMPA; vacío = no se ofrece ahí
   precioImpaTachado Decimal? @db.Decimal(14, 2) // precio de lista que se muestra tachado
   // Stock de frascos que Fran reparte él mismo en Zona Sur (todo menos Andreani, que sale de fábrica).
@@ -573,6 +575,7 @@ enum ZonaSurMetodoEntrega {
   ANDREANI
   RETIRO_CASA
   RETIRO_IMPA
+  FLEX
 }
 
 enum ZonaSurMetodoPago {
@@ -602,6 +605,12 @@ model ZonaSurConfig {
   ecoRadioKm        Float    @default(5.5) // página Desafío Eco YPF: radio del envío a domicilio
   ecoPrecioEnvio    Decimal  @default(5000) @db.Decimal(14, 2) // página Desafío Eco YPF: precio del envío a domicilio
   ecoFechaEntrega   String   @default("Domingo 29 de noviembre") // página Desafío Eco YPF: cuándo se entrega
+  enviosFlexPrecio      Decimal @default(6900) @db.Decimal(14, 2) // página /envios: Flex (reparto propio, CABA y AMBA)
+  enviosDomicilioPrecio Decimal @default(10500) @db.Decimal(14, 2) // página /envios: Andreani a domicilio
+  enviosSucursalPrecio  Decimal @default(8500) @db.Decimal(14, 2) // página /envios: Andreani a sucursal
+  enviosFlexPlazo       String  @default("1 a 3 días hábiles")
+  enviosAndreaniPlazo   String  @default("3 a 10 días hábiles")
+  enviosCpAmba          String  @default("1000-1499\n1600-1899") // códigos postales con Flex, un rango o número por línea
   whatsappContacto  String   @default("5491168843413") // WhatsApp del dueño, al que el cliente le manda su pedido (solo dígitos, con código de país)
   ventanaTexto      String   @default("Voy a estar en mi domicilio entre las 11hs y 15hs del día de la entrega") // casilla obligatoria del envío a domicilio; vacío = no se pide
   rutaRetiro        String   @default("Zeballos 575, Bernal, Quilmes") // primera parada: donde se buscan las cajas con los pedidos

@@ -21,6 +21,7 @@ const linksDueno = [
   { href: "/pedidos-zona-sur", label: "Pedidos Zona Sur" },
   { href: "/pedidos-impa", label: "Pedidos IMPA" },
   { href: "/pedidos-ecoypf", label: "Pedidos Eco YPF" },
+  { href: "/pedidos-envios", label: "Pedidos Envíos" },
   { href: "/pedir-opinion", label: "Pedir opinión" },
   { href: "/etiquetas", label: "Etiquetas Zona Sur" },
   { href: "/gastos", label: "Gastos" },

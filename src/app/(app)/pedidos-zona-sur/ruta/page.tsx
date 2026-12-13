@@ -10,7 +10,7 @@ export default async function RutaPage() {
   const [config, pedidos] = await Promise.all([
     prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} }),
     prisma.zonaSurPedido.findMany({
-      where: { metodoEntrega: "ENVIO_ZONA", estado: { in: ["PENDIENTE", "PREPARADO"] } },
+      where: { metodoEntrega: { in: ["ENVIO_ZONA", "FLEX"] }, estado: { in: ["PENDIENTE", "PREPARADO"] } },
       orderBy: { createdAt: "asc" },
       select: { id: true, clienteNombre: true, clienteTelefono: true, metodoPago: true, total: true, direccion: true, envioPiso: true, envioIndicaciones: true, envioLat: true, envioLng: true, estado: true },
     }),

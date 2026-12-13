@@ -1,0 +1,29 @@
+import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
+
+export type FormaEnvio = "FLEX" | "DOMICILIO" | "SUCURSAL";
+
+/** ¿El código postal entra en la zona de Flex? `rangos`: un número o un rango "1000-1499" por línea. */
+export function cpEnAmba(codigoPostal: string, rangos: string): boolean {
+  const cp = numeroDeCodigoPostal(codigoPostal);
+  if (cp === null) return false;
+  return rangos.split(/\r?\n/).some((linea) => {
+    const m = linea.trim().match(/^(\d{4})(?:\s*-\s*(\d{4}))?$/);
+    if (!m) return false;
+    const desde = Number(m[1]);
+    return cp >= desde && cp <= Number(m[2] ?? desde);
+  });
+}
+
+/** Líneas de la zona de Flex que no se entienden (para avisar antes de guardar). */
+export function lineasCpInvalidas(rangos: string): string[] {
+  return rangos
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !/^\d{4}(\s*-\s*\d{4})?$/.test(l));
+}
+
+export const NOMBRE_FORMA: Record<FormaEnvio, string> = {
+  FLEX: "Flex a domicilio",
+  DOMICILIO: "Andreani a domicilio",
+  SUCURSAL: "Andreani a sucursal",
+};

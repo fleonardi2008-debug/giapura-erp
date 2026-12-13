@@ -25,6 +25,7 @@ const ENTREGA_LABEL: Record<string, string> = {
   ANDREANI: "Envío por Andreani",
   RETIRO_CASA: "Retiro por la casa",
   RETIRO_IMPA: "Retiro en el IMPA",
+  FLEX: "Envío Flex",
 };
 
 const PAGO_LABEL: Record<string, string> = {
@@ -37,17 +38,20 @@ export async function ListaPedidosZonaSur({
   canal,
   searchParams,
 }: {
-  canal: "ZONA_SUR" | "ECOYPF";
+  canal: "ZONA_SUR" | "ECOYPF" | "ENVIOS";
   searchParams: Promise<{ q?: string; estado?: string }>;
 }) {
   const eco = canal === "ECOYPF";
+  const envios = canal === "ENVIOS";
+  const titulo = envios ? "Pedidos Envíos" : eco ? "Pedidos Desafío Eco YPF" : "Pedidos Zona Sur";
+  const pagina = envios ? "/envios" : eco ? "/ecoypf" : "/zona-sur";
   const params = await searchParams;
   const q = (params.q ?? "").trim();
   const estado = leerEstadoFiltro(params.estado);
   const pedidos = await prisma.zonaSurPedido.findMany({
     where: {
       metodoEntrega: { not: "RETIRO_IMPA" },
-      canal: eco ? "ECOYPF" : { not: "ECOYPF" },
+      canal: eco || envios ? canal : { notIn: ["ECOYPF", "ENVIOS"] },
       ...(q ? { clienteNombre: { contains: q, mode: "insensitive" as const } } : {}),
       ...(estado ? { estado } : {}),
     },
@@ -60,11 +64,11 @@ export async function ListaPedidosZonaSur({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{eco ? "Pedidos Desafío Eco YPF" : "Pedidos Zona Sur"}</h1>
+          <h1 className="text-2xl font-semibold">{titulo}</h1>
           <p className="text-muted-foreground">
             Pedidos hechos desde{" "}
-            <a href={eco ? "/ecoypf" : "/zona-sur"} target="_blank" rel="noopener noreferrer" className="underline">
-              {eco ? "/ecoypf" : "/zona-sur"}
+            <a href={pagina} target="_blank" rel="noopener noreferrer" className="underline">
+              {pagina}
             </a>
             . Se coordinan y confirman a mano, no se sincronizan con Tienda Nube.
           </p>
@@ -73,7 +77,7 @@ export async function ListaPedidosZonaSur({
           <Link href="/pedidos-zona-sur/ruta" className={cn(buttonVariants({ variant: "secondary" }))}>
             Ruta de reparto
           </Link>
-          {!eco && (
+          {!eco && !envios && (
             <Link href="/pedidos-zona-sur/colegio" className={cn(buttonVariants({ variant: "secondary" }))}>
               Entregas en el colegio
             </Link>
@@ -82,10 +86,10 @@ export async function ListaPedidosZonaSur({
             Envíos por Andreani
           </Link>
           <Link
-            href={eco ? "/pedidos-ecoypf/config" : "/pedidos-zona-sur/config"}
+            href={envios ? "/pedidos-envios/config" : eco ? "/pedidos-ecoypf/config" : "/pedidos-zona-sur/config"}
             className={cn(buttonVariants({ variant: "secondary" }))}
           >
-            {eco ? "Configurar Eco YPF" : "Configurar zona y puntos"}
+            {envios ? "Precios y envíos" : eco ? "Configurar Eco YPF" : "Configurar zona y puntos"}
           </Link>
         </div>
       </div>
@@ -154,10 +158,10 @@ export async function ListaPedidosZonaSur({
                     ) : (
                       pedido.direccion && <div className="text-xs text-muted-foreground">{pedido.direccion}</div>
                     )}
-                    {pedido.metodoEntrega === "ENVIO_ZONA" && pedido.envioPiso && (
+                    {(pedido.metodoEntrega === "ENVIO_ZONA" || pedido.metodoEntrega === "FLEX") && pedido.envioPiso && (
                       <div className="text-xs font-medium">Piso/Depto: {pedido.envioPiso}</div>
                     )}
-                    {pedido.metodoEntrega === "ENVIO_ZONA" && pedido.envioIndicaciones && (
+                    {(pedido.metodoEntrega === "ENVIO_ZONA" || pedido.metodoEntrega === "FLEX") && pedido.envioIndicaciones && (
                       <div className="text-xs text-muted-foreground">Indicaciones: {pedido.envioIndicaciones}</div>
                     )}
                     {pedido.puntoElegido && <div className="text-xs text-muted-foreground">{pedido.puntoElegido}</div>}
