@@ -207,14 +207,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   );
 
   return (
-    <form action={enviar} className="mx-auto max-w-2xl space-y-8 px-4 pt-8 sm:px-6 sm:pt-12">
-      <header className="text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/branding/giapura-logo.png" alt="Giapura" className="gia-entra mx-auto h-14 w-auto sm:h-20" />
-        <p className="gia-entra mx-auto mt-3 max-w-md text-sm text-[var(--muted-foreground)] sm:text-base">
-          Elegí tus packs, decinos a dónde y cómo te lo mandamos.
-        </p>
-      </header>
+    <form action={enviar} id="gia-productos" className="mx-auto max-w-2xl scroll-mt-4 space-y-8 px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
 
       <section className="space-y-5">
         <Paso n={1} titulo="Elegí tus packs" nota="Dos frascos de 350g en cada pack" />

@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { mercadoPagoActivo } from "@/lib/mercadopago";
 import { EnviosPedidoForm } from "@/components/zona-sur/envios-form";
+import { ScriptOriginal, SeccionOriginal } from "@/components/zona-sur/seccion-original";
+import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,10 @@ export default async function EnviosPage() {
 
   return (
     <div className="gia-zona-sur">
+      <p className="bg-[#240d08] px-4 py-2 text-center text-xs font-bold text-[#f5eedf] sm:text-sm">
+        🥜 Sin azúcar añadida · Sin aceites añadidos · Producción fresca · Envíos a toda Argentina 📦
+      </p>
+      <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
         config={{
           flexPrecio: Number(config.enviosFlexPrecio),
@@ -52,6 +58,8 @@ export default async function EnviosPage() {
           imagenZoom: p.imagenZoom / 100,
         }))}
       />
+      <SeccionOriginal html={HTML_SECCIONES} />
+      <ScriptOriginal />
     </div>
   );
 }

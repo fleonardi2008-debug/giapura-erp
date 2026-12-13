@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Nanum_Pen_Script } from "next/font/google";
 import "@fontsource/aileron/700.css";
 import "../zona-sur/zona-sur.css";
+import "./inicio.css";
 
 export const metadata: Metadata = {
   title: "Envíos | Giapura",
