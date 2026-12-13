@@ -25,6 +25,8 @@ type Pack = {
 type Config = {
   flexPrecio: number;
   domicilioPrecio: number;
+  /** Precio tachado de Andreani a domicilio (0 = no hay) */
+  domicilioTachado: number;
   sucursalPrecio: number;
   flexPlazo: string;
   andreaniPlazo: string;
@@ -277,8 +279,12 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           <div className="space-y-3" role="radiogroup" aria-label="Cómo lo recibís">
             {opciones.map((o) => (
               <TarjetaOpcion key={o.forma} activo={formaVigente === o.forma} onClick={() => setForma(o.forma)}>
-                <span className="font-medium">
-                  {NOMBRE_FORMA[o.forma]} — {moneyAR(o.precio)}
+                <span className="flex flex-wrap items-baseline gap-x-2 font-medium">
+                  <span>{NOMBRE_FORMA[o.forma]}</span>
+                  {o.forma === "DOMICILIO" && config.domicilioTachado > o.precio && (
+                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(config.domicilioTachado)}</span>
+                  )}
+                  <span>{moneyAR(o.precio)}</span>
                 </span>
                 <span className="text-sm text-[var(--muted-foreground)]">
                   {o.detalle} Llega en {o.plazo}.

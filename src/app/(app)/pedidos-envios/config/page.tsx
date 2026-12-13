@@ -37,6 +37,7 @@ export default async function EnviosConfigPage() {
         config={{
           flexPrecio: String(Number(config.enviosFlexPrecio)),
           domicilioPrecio: String(Number(config.enviosDomicilioPrecio)),
+          domicilioTachado: String(Number(config.enviosDomicilioTachado)),
           sucursalPrecio: String(Number(config.enviosSucursalPrecio)),
           flexPlazo: config.enviosFlexPlazo,
           andreaniPlazo: config.enviosAndreaniPlazo,

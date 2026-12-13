@@ -24,6 +24,6 @@ export function lineasCpInvalidas(rangos: string): string[] {
 
 export const NOMBRE_FORMA: Record<FormaEnvio, string> = {
   FLEX: "Flex a domicilio",
-  DOMICILIO: "Andreani a domicilio",
+  DOMICILIO: "Andreani a domicilio con envío protegido",
   SUCURSAL: "Andreani a sucursal",
 };
