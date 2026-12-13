@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +58,24 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [forma, setForma] = useState<FormaEnvio | "">("");
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
+  // El pedido (datos, envío y pago) se abre recién cuando la persona toca "Comprar".
+  const [abierto, setAbierto] = useState(false);
+
+  useEffect(() => {
+    if (!abierto) return;
+    document.body.style.overflow = "hidden";
+    // El botón "atrás" del celular cierra el pedido en lugar de salir de la página.
+    history.pushState({ pedido: true }, "");
+    const cerrar = () => setAbierto(false);
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && history.back();
+    window.addEventListener("popstate", cerrar);
+    window.addEventListener("keydown", tecla);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("popstate", cerrar);
+      window.removeEventListener("keydown", tecla);
+    };
+  }, [abierto]);
   // Se cobra por Mercado Pago. La transferencia queda solo como respaldo si no hay clave cargada.
   const conTarjeta = config.tarjetaActiva;
 
@@ -266,6 +284,43 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         </div>
       </section>
 
+      <div
+        className={cn(abierto ? "fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" : "hidden")}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tu pedido"
+      >
+        <div className="mx-auto max-w-2xl space-y-8 px-4 pt-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-3xl">Tu pedido</h2>
+            <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={() => history.back()}>
+              Seguir mirando
+            </Button>
+          </div>
+
+          <ul className="space-y-2">
+            {packs
+              .filter((p) => (cantidades[p.id] ?? 0) > 0)
+              .map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
+                  <div className="min-w-0 text-sm">
+                    <p className="font-medium">{p.nombre}</p>
+                    <p className="text-[var(--muted-foreground)]">{moneyAR(p.precio * cantidades[p.id])}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label={`Sacar uno de ${p.nombre}`} onClick={() => cambiar(p.id, -1)}>
+                      −
+                    </Button>
+                    <span className="min-w-5 text-center font-semibold tabular-nums">{cantidades[p.id]}</span>
+                    <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label={`Agregar uno de ${p.nombre}`} onClick={() => cambiar(p.id, 1)}>
+                      +
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            {unidades === 0 && <li className="text-sm text-[var(--muted-foreground)]">No quedan packs en tu pedido.</li>}
+          </ul>
+
       <Revelar className="space-y-4">
         <Paso n={2} titulo="¿A dónde lo mandamos?" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -364,6 +419,24 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           {pending ? "Enviando..." : conTarjeta ? "Pagar con Mercado Pago" : "Confirmar pedido y mandarlo por WhatsApp"}
         </Button>
       </div>
+        </div>
+      </div>
+
+      {!abierto && unidades > 0 && (
+        <div className="gia-aparece fixed inset-x-0 bottom-0 z-[90] border-t border-[var(--border)] bg-[var(--background)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-14px_32px_-18px_rgba(74,28,5,0.5)] backdrop-blur-md">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+            <span className="text-sm" aria-live="polite">
+              <span className="block text-[var(--muted-foreground)]">
+                {unidades} {unidades === 1 ? "pack" : "packs"}
+              </span>
+              <span className="text-xl font-semibold tabular-nums">{moneyAR(subtotal)}</span>
+            </span>
+            <Button type="button" size="lg" className="h-12 rounded-full px-10 text-base" onClick={() => setAbierto(true)}>
+              Comprar
+            </Button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
