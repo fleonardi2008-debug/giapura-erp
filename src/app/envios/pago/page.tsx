@@ -5,12 +5,21 @@ import { IrAWhatsapp } from "@/components/zona-sur/ir-a-whatsapp";
 export const dynamic = "force-dynamic";
 
 /** A donde vuelve el cliente después de pagar en Mercado Pago. */
-export default async function PagoPage({ searchParams }: { searchParams: Promise<{ payment_id?: string }> }) {
-  const paymentId = (await searchParams).payment_id ?? "";
+export default async function PagoPage({ searchParams }: { searchParams: Promise<{ order_id?: string; external_reference?: string }> }) {
+  const params = await searchParams;
+  // Mercado Pago devuelve el número de orden; si no viene, se usa el que se guardó al crearla.
+  let orderId = params.order_id ?? "";
+  if (!orderId && params.external_reference) {
+    const guardado = await prisma.zonaSurPedido.findUnique({
+      where: { id: params.external_reference },
+      select: { mpPagoId: true },
+    });
+    orderId = guardado?.mpPagoId ?? "";
+  }
   let resultado: { estado: string; pedidoId: string | null } = { estado: "desconocido", pedidoId: null };
-  if (mercadoPagoActivo() && paymentId) {
+  if (mercadoPagoActivo() && orderId) {
     try {
-      resultado = await confirmarPago(paymentId);
+      resultado = await confirmarPago(orderId);
     } catch (error) {
       console.error("No se pudo consultar el pago", error);
     }
@@ -56,7 +65,7 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
     }
   }
 
-  const enProceso = resultado.estado === "pending" || resultado.estado === "in_process";
+  const enProceso = resultado.estado === "pending";
 
   return (
     <div className="gia-zona-sur">
