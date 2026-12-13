@@ -325,8 +325,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
               <span className="font-medium">Transferencia</span>
             </TarjetaOpcion>
             <TarjetaOpcion activo={pago === "TARJETA"} onClick={() => setPago("TARJETA")}>
-              <span className="font-medium">Tarjeta de crédito o débito</span>
-              <span className="text-sm text-[var(--muted-foreground)]">Pagás en Mercado Pago de forma segura.</span>
+              <span className="font-medium">Mercado Pago: tarjeta o dinero en cuenta</span>
+              <span className="text-sm text-[var(--muted-foreground)]">Crédito, débito o tu saldo de Mercado Pago, de forma segura.</span>
             </TarjetaOpcion>
           </div>
         )}
@@ -371,7 +371,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           </span>
         </div>
         <Button type="submit" size="lg" disabled={pending} className="h-12 w-full rounded-full text-base">
-          {pending ? "Enviando..." : conTarjeta ? "Pagar con tarjeta" : "Confirmar pedido y mandarlo por WhatsApp"}
+          {pending ? "Enviando..." : conTarjeta ? "Pagar con Mercado Pago" : "Confirmar pedido y mandarlo por WhatsApp"}
         </Button>
       </div>
     </form>
