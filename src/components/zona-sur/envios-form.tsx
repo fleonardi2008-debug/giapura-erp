@@ -3,8 +3,6 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { porcentajeDeCodigo } from "@/lib/actions/codigos";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
@@ -14,12 +12,13 @@ import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
 import { CarritoLateral } from "./carrito-lateral";
+import { CheckoutResumen, ResumenPlegable } from "./checkout-resumen";
 import { FichaPack } from "./ficha-pack";
 import type { Pack } from "./pack";
 import { SeccionPacks } from "./seccion-packs";
 import { idPorDefecto } from "@/lib/ofertas";
 import { SelectorSucursal } from "./selector-sucursal";
-import { BOTON_CANTIDAD, CAMPO, Paso, Revelar, TarjetaOpcion, moneyAR } from "./pedido-form";
+import { moneyAR } from "./pedido-form";
 
 type Config = {
   flexPrecio: number;
@@ -41,6 +40,13 @@ type Config = {
 
 type Vista = null | { tipo: "pack"; id: string } | { tipo: "carrito" } | { tipo: "pedido" };
 
+const PROVINCIAS = [
+  "Buenos Aires", "CABA", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja",
+  "Mendoza", "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis", "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán",
+];
+/** Datos guardados en el navegador del cliente, solo si tilda la casilla. El DNI no se guarda. */
+const GUARDADOS = "gia_datos_v1";
+
 export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pack[] }) {
   const [cantidades, setCantidades] = useState<Record<string, number>>({});
   const [datos, setDatos] = useState({
@@ -52,32 +58,35 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     provincia: "",
     indicaciones: "",
     dni: "",
-    clienteNombre: "",
+    nombre: "",
+    apellido: "",
     clienteEmail: "",
     clienteTelefono: "",
   });
   const [forma, setForma] = useState<FormaEnvio | "">("");
   // Se recuerda para qué código postal se eligió: si lo cambian, hay que volver a elegir.
   const [sucursal, setSucursal] = useState<{ cp: string; s: Sucursal } | null>(null);
+  const [guardar, setGuardar] = useState(false);
   const [cupon, setCupon] = useState("");
-  // Lo que contestó el servidor para el último código consultado.
-  const [consulta, setConsulta] = useState<{ codigo: string; porcentaje: number | null } | null>(null);
-  const codigo = normalizarCodigo(cupon);
-  const porcentaje = consulta?.codigo === codigo ? consulta.porcentaje : undefined;
-  useEffect(() => {
-    if (!codigo) return;
-    let vigente = true;
-    const id = setTimeout(async () => {
-      try {
-        const p = await porcentajeDeCodigo(codigo);
-        if (vigente) setConsulta({ codigo, porcentaje: p });
-      } catch {}
-    }, 400);
-    return () => {
-      vigente = false;
-      clearTimeout(id);
-    };
-  }, [codigo]);
+  const [cuponError, setCuponError] = useState<string | null>(null);
+  const [aplicado, setAplicado] = useState<{ codigo: string; porcentaje: number } | null>(null);
+  const [buscando, setBuscando] = useState(false);
+  async function aplicarCupon() {
+    const codigo = normalizarCodigo(cupon);
+    if (!codigo || buscando) return;
+    setBuscando(true);
+    setCuponError(null);
+    try {
+      const p = await porcentajeDeCodigo(codigo);
+      if (p) {
+        setAplicado({ codigo, porcentaje: p });
+        setCupon("");
+      } else setCuponError("Ese código no existe.");
+    } catch {
+      setCuponError("No pudimos revisar el código. Probá de nuevo.");
+    }
+    setBuscando(false);
+  }
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
   // Lo que está abierto encima de la página: la ficha de un pack, el carrito o el pedido (datos, envío y pago).
@@ -103,9 +112,10 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   // Se cobra por Mercado Pago. La transferencia queda solo como respaldo si no hay clave cargada.
   const conTarjeta = config.tarjetaActiva;
 
-  const poner = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const poner = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setDatos((d) => ({ ...d, [campo]: e.target.value }));
 
+  const clienteNombre = `${datos.nombre.trim()} ${datos.apellido.trim()}`.trim();
   const cpValido = numeroDeCodigoPostal(datos.cp) !== null;
   const hayFlex = cpValido && cpEnAmba(datos.cp, config.cpAmba);
   // Si cambia el código postal y Flex deja de corresponder, se vuelve a elegir.
@@ -125,6 +135,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   };
   const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
   const envioGratis = subtotal >= ENVIO_GRATIS_DESDE;
+  const porcentaje = aplicado?.porcentaje ?? 0;
   const descuento = porcentaje ? packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * (p.precio - conDescuento(p.precio, porcentaje)), 0) : 0;
   const cobrado = (precio: number) => (envioGratis ? 0 : precio);
   const elegida = opciones.find((o) => o.forma === formaVigente);
@@ -154,6 +165,13 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   }
   const enCarrito = () => packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ id: p.id, cantidad: cantidades[p.id], precio: p.precio }));
   function irAPagar() {
+    try {
+      const previos = JSON.parse(localStorage.getItem(GUARDADOS) ?? "null");
+      if (previos && !datos.nombre && !datos.clienteEmail) {
+        setDatos((d) => Object.fromEntries(Object.keys(d).map((k) => [k, typeof previos[k] === "string" ? previos[k] : ""])) as typeof d);
+        setGuardar(true);
+      }
+    } catch {}
     setVista({ tipo: "pedido" });
     medirMeta("InitiateCheckout", enCarrito());
     medirPaso("pago");
@@ -165,7 +183,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     const plata = (n: number) => `$${n.toLocaleString("es-AR")}`;
     const calle = [datos.calle.trim(), datos.numero.trim()].filter(Boolean).join(" ");
     return [
-      `👋 Hola Fran! Soy ${datos.clienteNombre.trim()}, hice un pedido:`,
+      `👋 Hola Fran! Soy ${clienteNombre}, hice un pedido:`,
       "",
       ...packs
         .filter((p) => (cantidades[p.id] ?? 0) > 0)
@@ -180,7 +198,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       datos.indicaciones.trim() ? `📝 Indicaciones: ${datos.indicaciones.trim()}` : null,
       formaVigente && formaVigente !== "FLEX" ? `🪪 DNI: ${datos.dni.trim()}` : null,
       "",
-      descuento > 0 ? `🏷️ Descuento ${codigo}: -${plata(descuento)}` : null,
+      descuento > 0 ? `🏷️ Descuento ${aplicado?.codigo}: -${plata(descuento)}` : null,
       `🏦 Total pagado por transferencia: ${plata(total)}`,
       `📱 Teléfono: ${datos.clienteTelefono.trim()}`,
       `✉️ Mail: ${datos.clienteEmail.trim()}`,
@@ -208,10 +226,20 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       document.getElementById("envio")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
+    if (cupon.trim()) {
+      toast.error("Tocá Aplicar para usar tu código de descuento, o borralo");
+      return;
+    }
+    try {
+      if (guardar) localStorage.setItem(GUARDADOS, JSON.stringify({ ...datos, dni: "" }));
+      else localStorage.removeItem(GUARDADOS);
+    } catch {}
     const items = packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ skuId: p.id, cantidad: cantidades[p.id] }));
     formData.set("items", JSON.stringify(items));
     formData.set("forma", formaVigente);
     formData.set("visitaId", visitaId());
+    formData.set("clienteNombre", clienteNombre);
+    formData.set("cupon", aplicado?.codigo ?? "");
     if (formaVigente === "SUCURSAL" && sucursalElegida) formData.set("sucursalId", String(sucursalElegida.id));
     formData.set("metodoPago", conTarjeta ? "TARJETA" : "TRANSFERENCIA");
 
@@ -250,7 +278,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     const url = urlWhatsapp();
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="gia-entra text-3xl font-semibold">¡Listo, {datos.clienteNombre.trim().split(" ")[0]}!</h1>
+        <h1 className="gia-entra text-3xl font-semibold">¡Listo, {datos.nombre.trim()}!</h1>
         <p className="text-[var(--muted-foreground)]">
           Recibimos tu pedido. {elegida && <>Llega en {elegida.plazo} por {NOMBRE_FORMA[elegida.forma]}.</>}
         </p>
@@ -273,16 +301,33 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     );
   }
 
-  const campo = (
-    nombre: keyof typeof datos,
-    etiqueta: string,
-    extra: React.ComponentProps<typeof Input> = {},
-    ancho = ""
-  ) => (
-    <div className={cn("space-y-2", ancho)}>
-      <Label htmlFor={nombre}>{etiqueta}</Label>
-      <Input id={nombre} name={nombre} className={CAMPO} value={datos[nombre]} onChange={poner(nombre)} {...extra} />
+  const campo = (nombre: keyof typeof datos, etiqueta: string, extra: React.ComponentProps<"input"> = {}, ancho = "") => (
+    <div className={cn("gia-co__campo", ancho)}>
+      <input id={nombre} name={nombre} placeholder=" " value={datos[nombre]} onChange={poner(nombre)} {...extra} />
+      <label htmlFor={nombre}>{etiqueta}</label>
     </div>
+  );
+  const resumen = (
+    <CheckoutResumen
+      packs={packs}
+      cantidades={cantidades}
+      cupon={{
+        texto: cupon,
+        escribir: (t) => {
+          setCupon(t);
+          setCuponError(null);
+        },
+        aplicar: aplicarCupon,
+        sacar: () => setAplicado(null),
+        buscando,
+        error: cuponError,
+        aplicado,
+      }}
+      subtotal={subtotal}
+      descuento={descuento}
+      envio={elegida ? cobrado(elegida.precio) : null}
+      total={total}
+    />
   );
 
   return (
@@ -316,159 +361,152 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         />
       )}
 
-      <div
-        className={cn(vista?.tipo === "pedido" ? "fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" : "hidden")}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Tu pedido"
-      >
-        <div className="mx-auto max-w-2xl space-y-8 px-4 pt-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-3xl">Tu pedido</h2>
-            <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={cerrarVista}>
-              Seguir mirando
-            </Button>
+      <div className="gia-co" hidden={vista?.tipo !== "pedido"} role="dialog" aria-modal="true" aria-label="Finalizar el pedido">
+        <header className="gia-co__barra">
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/inicio/v2/logo-marron.webp" alt="Giapura" loading="lazy" />
+            <button type="button" className="gia-co__bolsa" aria-label="Volver al carrito" onClick={() => setVista({ tipo: "carrito" })}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 8h14l1 13H4L5 8Z" />
+                <path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" strokeLinecap="round" />
+              </svg>
+            </button>
           </div>
+        </header>
 
-          <ul className="space-y-2">
-            {packs
-              .filter((p) => (cantidades[p.id] ?? 0) > 0)
-              .map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
-                  <div className="min-w-0 text-sm">
-                    <p className="font-medium">{p.nombre}</p>
-                    <p className="text-[var(--muted-foreground)]">{moneyAR(p.precio * cantidades[p.id])}</p>
+        <div className="gia-co__cols">
+          <div className="gia-co__datos">
+            <section>
+              <h2>Contacto</h2>
+              {campo("clienteEmail", "Correo electrónico", { type: "email", inputMode: "email", autoComplete: "email", required: true })}
+            </section>
+
+            <section>
+              <h2>Entrega</h2>
+              <div className="gia-co__grilla">
+                <div className="gia-co__campo">
+                  <select id="pais" defaultValue="AR" autoComplete="country">
+                    <option value="AR">Argentina</option>
+                  </select>
+                  <label htmlFor="pais">País / Región</label>
+                </div>
+                {campo("nombre", "Nombre", { autoComplete: "given-name", required: true, maxLength: 80 }, "gia-co--3")}
+                {campo("apellido", "Apellido", { autoComplete: "family-name", required: true, maxLength: 80 }, "gia-co--3")}
+                {campo("calle", "Calle", { autoComplete: "address-line1", required: true, maxLength: 200 }, "gia-co--4")}
+                {campo("numero", "Número", { inputMode: "numeric", maxLength: 20 }, "gia-co--2")}
+                {campo("piso", "Piso, departamento, etc. (opcional)", { autoComplete: "address-line2", maxLength: 100 })}
+                {campo("cp", "Código postal", { inputMode: "numeric", autoComplete: "postal-code", maxLength: 8, required: true }, "gia-co--3")}
+                {campo("ciudad", "Localidad", { autoComplete: "address-level2", required: true, maxLength: 100 }, "gia-co--3")}
+                <div className="gia-co__campo">
+                  <select id="provincia" name="provincia" value={datos.provincia} onChange={poner("provincia")} autoComplete="address-level1" required>
+                    <option value="" disabled>
+                      Elegí tu provincia
+                    </option>
+                    {PROVINCIAS.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                  <label htmlFor="provincia">Provincia</label>
+                </div>
+                {campo("clienteTelefono", "Teléfono (WhatsApp)", { type: "tel", inputMode: "tel", autoComplete: "tel", required: true, maxLength: 60 })}
+                {campo("indicaciones", "Indicaciones para la entrega (opcional)", { maxLength: 500 })}
+              </div>
+              <label className="gia-co__tilde">
+                <input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} />
+                Guardar mi información en este dispositivo para la próxima vez
+              </label>
+            </section>
+
+            <section id="envio">
+              <h3>Métodos de envío</h3>
+              {!cpValido ? (
+                <p className="gia-co__vacio">Ingresá tu código postal para ver los métodos de envío disponibles.</p>
+              ) : (
+                <div className="gia-co__caja" role="radiogroup" aria-label="Métodos de envío">
+                  {opciones.map((o) => (
+                    <label key={o.forma} className="gia-co__opcion">
+                      <input type="radio" name="formaElegida" checked={formaVigente === o.forma} onChange={() => setForma(o.forma)} />
+                      <span>
+                        {NOMBRE_FORMA[o.forma]}
+                        <small>
+                          {o.detalle} Llega en {o.plazo}.
+                        </small>
+                      </span>
+                      <b>
+                        {envioGratis ? "GRATIS" : moneyAR(o.precio)}
+                        {Math.max(tachadoDe[o.forma], o.precio) > cobrado(o.precio) && <s>{moneyAR(Math.max(tachadoDe[o.forma], o.precio))}</s>}
+                      </b>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {formaVigente === "SUCURSAL" && (
+                <div className="gia-aparece mt-4">
+                  <SelectorSucursal
+                    cp={numeroDeCodigoPostal(datos.cp)!}
+                    elegida={sucursalElegida}
+                    onElegir={(s) => setSucursal({ cp: datos.cp.trim(), s })}
+                  />
+                </div>
+              )}
+              {formaVigente && formaVigente !== "FLEX" && (
+                <div className="gia-aparece mt-4">{campo("dni", "DNI de quien recibe (lo pide Andreani)", { inputMode: "numeric", required: true, maxLength: 20 })}</div>
+              )}
+            </section>
+
+            <section>
+              <h2 style={{ marginBottom: ".15rem" }}>Pago</h2>
+              {conTarjeta ? (
+                <>
+                  <p className="gia-co__gris mb-3">El pago se hace de forma segura en Mercado Pago.</p>
+                  <div className="gia-co__pago">
+                    <div>
+                      Mercado Pago <span>Crédito, débito o saldo</span>
+                    </div>
+                    <div className="gia-co__gris text-center">
+                      Al tocar &quot;Pagar ahora&quot; te llevamos a Mercado Pago para completar la compra. Después volvés a la tienda.
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label={`Sacar uno de ${p.nombre}`} onClick={() => cambiar(p.id, -1)}>
-                      −
-                    </Button>
-                    <span className="min-w-5 text-center font-semibold tabular-nums">{cantidades[p.id]}</span>
-                    <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label={`Agregar uno de ${p.nombre}`} onClick={() => cambiar(p.id, 1)}>
-                      +
-                    </Button>
+                </>
+              ) : (
+                <div className="gia-co__pago mt-3">
+                  <div>Transferencia bancaria</div>
+                  <div className="space-y-3">
+                    {config.cbuAlias ? (
+                      <p>
+                        Transferí <strong>{moneyAR(total)}</strong> a: <strong>{config.cbuAlias}</strong>
+                        {config.titularCuenta && <> — {config.titularCuenta}</>}
+                      </p>
+                    ) : (
+                      <p>Te pasamos el alias por WhatsApp apenas mandes el pedido.</p>
+                    )}
+                    <label className="block">
+                      Comprobante de la transferencia
+                      <input name="comprobante" type="file" accept="image/*" className="mt-2 block w-full" required />
+                    </label>
                   </div>
-                </li>
-              ))}
-            {unidades === 0 && <li className="text-sm text-[var(--muted-foreground)]">No quedan packs en tu pedido.</li>}
-          </ul>
+                </div>
+              )}
+            </section>
 
-      <Revelar className="space-y-4">
-        <Paso n={2} titulo="¿A dónde lo mandamos?" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {campo("cp", "Código postal", { inputMode: "numeric", autoComplete: "postal-code", placeholder: "Ej: 1878", maxLength: 8, required: true })}
-          {campo("ciudad", "Localidad", { autoComplete: "address-level2", required: true })}
-          {campo("calle", "Calle", { autoComplete: "address-line1", required: true }, "sm:col-span-2")}
-          {campo("numero", "Número", { inputMode: "numeric", placeholder: "S/N si no tiene" })}
-          {campo("piso", "Piso / Dpto (opcional)", { autoComplete: "address-line2" })}
-          {campo("provincia", "Provincia", { autoComplete: "address-level1" })}
-          {campo("indicaciones", "Indicaciones (opcional)", { placeholder: "Ej: timbre 2, portón negro" })}
-        </div>
-      </Revelar>
+            <section className="gia-co__abajo">
+              <h2>Resumen del pedido</h2>
+              {resumen}
+            </section>
 
-      <Revelar className="space-y-4">
-        <div id="envio">
-          <Paso n={3} titulo="¿Cómo lo recibís?" />
-        </div>
-        {!cpValido ? (
-          <p className="text-sm text-[var(--muted-foreground)]">Escribí tu código postal para ver las opciones de envío.</p>
-        ) : (
-          <div className="space-y-3" role="radiogroup" aria-label="Cómo lo recibís">
-            {opciones.map((o) => (
-              <TarjetaOpcion key={o.forma} activo={formaVigente === o.forma} onClick={() => setForma(o.forma)}>
-                <span className="flex flex-wrap items-baseline gap-x-2 font-medium">
-                  <span>{NOMBRE_FORMA[o.forma]}</span>
-                  {Math.max(tachadoDe[o.forma], o.precio) > cobrado(o.precio) && (
-                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(Math.max(tachadoDe[o.forma], o.precio))}</span>
-                  )}
-                  <span>{envioGratis ? "Gratis" : moneyAR(o.precio)}</span>
-                </span>
-                <span className="text-sm text-[var(--muted-foreground)]">
-                  {o.detalle} Llega en {o.plazo}.
-                </span>
-              </TarjetaOpcion>
-            ))}
+            <button type="submit" className="gia-co__pagar" disabled={pending || unidades === 0}>
+              {pending ? "Un momento..." : conTarjeta ? "Pagar ahora" : "Confirmar pedido"}
+            </button>
+            <button type="button" className="gia-co__volver" onClick={() => setVista({ tipo: "carrito" })}>
+              Volver al carrito
+            </button>
           </div>
-        )}
-        {formaVigente === "SUCURSAL" && (
-          <div className="gia-aparece">
-            <SelectorSucursal
-              cp={numeroDeCodigoPostal(datos.cp)!}
-              elegida={sucursalElegida}
-              onElegir={(s) => setSucursal({ cp: datos.cp.trim(), s })}
-            />
-          </div>
-        )}
-        {formaVigente && formaVigente !== "FLEX" && (
-          <div className="gia-aparece">
-            {campo("dni", "DNI de quien recibe (lo pide Andreani)", { inputMode: "numeric", placeholder: "Solo números", required: true }, "sm:max-w-72")}
-          </div>
-        )}
-      </Revelar>
 
-      <Revelar className="space-y-4">
-        <Paso n={4} titulo={conTarjeta ? "Pago" : "Pago por transferencia"} />
-        <div className="space-y-2">
-          <Label htmlFor="cupon">Código de descuento (opcional)</Label>
-          <Input id="cupon" name="cupon" className={CAMPO} value={cupon} onChange={(e) => setCupon(e.target.value)} autoCapitalize="characters" autoComplete="off" maxLength={20} />
-          {codigo !== "" && porcentaje !== undefined && (
-            <p className="text-sm font-semibold" aria-live="polite">
-              {porcentaje ? `${porcentaje}% de descuento aplicado: −${moneyAR(descuento)}` : "Ese código no existe."}
-            </p>
-          )}
-        </div>
-        {conTarjeta && (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm">
-            <p className="font-medium">Pagás con Mercado Pago</p>
-            <p className="text-[var(--muted-foreground)]">
-              Crédito, débito o tu saldo de Mercado Pago, de forma segura. Al tocar el botón de abajo se abre la pantalla de pago.
-            </p>
-          </div>
-        )}
-        {!conTarjeta && (
-          <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-            {config.cbuAlias ? (
-              <p className="text-sm">
-                Transferí <strong>{moneyAR(total)}</strong> a: <strong>{config.cbuAlias}</strong>
-                {config.titularCuenta && <> — {config.titularCuenta}</>}
-              </p>
-            ) : (
-              <p className="text-sm text-[var(--muted-foreground)]">Te pasamos el alias por WhatsApp apenas mandes el pedido.</p>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="comprobante">Comprobante de la transferencia</Label>
-              <Input id="comprobante" name="comprobante" type="file" accept="image/*" className="h-12 pt-2.5 text-base" required />
-            </div>
-          </div>
-        )}
-      </Revelar>
-
-      <Revelar className="space-y-4">
-        <Paso n={5} titulo="Tus datos" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {campo("clienteNombre", "Nombre y apellido", { autoComplete: "name", required: true }, "sm:col-span-2")}
-          {campo("clienteEmail", "Mail", { type: "email", inputMode: "email", autoComplete: "email", required: true })}
-          {campo("clienteTelefono", "Teléfono (WhatsApp)", { type: "tel", inputMode: "tel", autoComplete: "tel", required: true })}
-        </div>
-      </Revelar>
-
-      <div className="sticky bottom-0 -mx-4 rounded-t-3xl border-t border-[var(--border)] bg-[var(--background)]/90 px-5 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-14px_32px_-18px_rgba(74,28,5,0.4)] backdrop-blur-md sm:mx-0">
-        <div className="mb-2 flex items-end justify-between gap-3">
-          <span className="text-sm text-[var(--muted-foreground)]">
-            {unidades > 0 ? `${unidades} ${unidades === 1 ? "pack" : "packs"}` : "Tu pedido"}
-            {elegida && subtotal > 0 && <span className="block text-xs">{envioGratis ? "Envío gratis" : `Incluye envío ${moneyAR(elegida.precio)}`}</span>}
-          </span>
-          <span className="text-right">
-            <span className="block text-xs text-[var(--muted-foreground)]">Total</span>
-            <span className="inline-block text-2xl leading-none font-semibold tabular-nums" aria-live="polite">
-              {moneyAR(total)}
-            </span>
-          </span>
-        </div>
-        <Button type="submit" size="lg" disabled={pending} className="h-12 w-full rounded-full text-base">
-          {pending ? "Enviando..." : conTarjeta ? "Pagar con Mercado Pago" : "Confirmar pedido y mandarlo por WhatsApp"}
-        </Button>
-      </div>
+          <ResumenPlegable total={total}>{resumen}</ResumenPlegable>
+          <aside className="gia-co__lado" aria-label="Resumen del pedido">
+            <div>{resumen}</div>
+          </aside>
         </div>
       </div>
 

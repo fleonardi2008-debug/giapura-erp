@@ -5,6 +5,7 @@ import "../zona-sur/zona-sur.css";
 import "./inicio.css";
 import "./packs.css";
 import "./extras.css";
+import "./checkout.css";
 
 export const metadata: Metadata = {
   title: "Giapura",

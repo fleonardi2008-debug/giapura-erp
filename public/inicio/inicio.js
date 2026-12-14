@@ -68,6 +68,26 @@ Array.prototype.forEach.call(document.querySelectorAll('.gia-pagina'), function 
       pista.scrollTo({ left: posDe(i), behavior: comportamiento || 'smooth' });
     }
 
+    // Las capturas se bajan de a poco: solo las que estan cerca de la que se ve
+    // (en las tres copias, asi el salto entre copias tampoco las muestra vacias).
+    var cerca = false;
+    function bajarCapturas() {
+      if (!cerca) return;
+      for (var d = -4; d <= 4; d++) {
+        var k = (indice + d + porSet) % porSet;
+        for (var c = k; c < items.length; c += porSet) {
+          var img = items[c].querySelector('img[data-src]');
+          if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+        }
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      var obsCapturas = new IntersectionObserver(function (entradas) {
+        if (entradas.some(function (e) { return e.isIntersecting; })) { cerca = true; bajarCapturas(); obsCapturas.disconnect(); }
+      }, { rootMargin: '1200px 0px' });
+      obsCapturas.observe(pista);
+    } else { cerca = true; bajarCapturas(); }
+
     // arranca centrado en la copia del medio, sin animacion
     irA(indice, 'instant');
 
@@ -83,6 +103,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.gia-pagina'), function 
           if (d < dist) { dist = d; mejor = i; }
         });
         indice = mejor;
+        bajarCapturas();
       });
       // recentra recien cuando el scroll ya se asento, para no cortar
       // ni el "smooth" del click ni el gesto de deslizar con el dedo

@@ -70,7 +70,7 @@ export function SeccionPacks({
     <div className="gia-pagina gia-packs" data-gia-listo="1">
       <section className="gia-productos">
         <div className="gia-patron gia-in" style={{ "--gia-op": 0.17 } as React.CSSProperties}>
-          <div style={{ backgroundImage: "url('/inicio/patron-mani-marron.webp')", backgroundSize: "460px auto" }} />
+          <div style={{ backgroundImage: "url('/inicio/v2/patron-mani-marron.webp')", backgroundSize: "460px auto" }} />
         </div>
         <div className="gia-wrap gia-wrap--lg text-center">
           <p className="gia-comprar__eyebrow">Elegí tu pack</p>
@@ -94,7 +94,7 @@ export function SeccionPacks({
                     </button>
                     <span className="gia-pack__badge">{frascos} frascos</span>
                     {porcentajeOff(p.tachado, p.precio) && (
-                      <span className="pointer-events-none absolute top-2 right-2 rounded-xl bg-[var(--accent)] px-2.5 py-1 text-base font-bold text-[var(--accent-foreground)] shadow-md">
+                      <span className="pointer-events-none absolute right-2 bottom-2 rounded-xl bg-[var(--accent)] px-2.5 py-1 text-base font-bold text-[var(--accent-foreground)] shadow-md">
                         {porcentajeOff(p.tachado, p.precio)}% OFF
                       </span>
                     )}

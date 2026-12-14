@@ -55,15 +55,15 @@ export function preciosDeConfig(config: Config): PreciosOfertas {
   return { 2: de(2), 4: de(4), 6: de(6) };
 }
 
-/** Fotos de cada combinación (public/inicio/packs). La primera es la principal; el resto, el carrusel de la ficha. */
+/** Fotos de cada combinación (public/inicio/v2/packs; las principales tienen además una versión "-chica"). La primera es la principal; el resto, el carrusel de la ficha. */
 export function fotos(frascos: Frascos, cacao: number): string[] {
-  const principal = frascos === 2 ? ["2-mani", "2-mixto", "2-cacao"][cacao] : frascos === 6 ? "6b" : String(frascos);
+  const principal = frascos === 2 ? ["2-mani", "2-mixto", "2-cacao"][cacao] : String(frascos);
   // Según los sabores elegidos: fotos de la de maní, de la de cacao, y las que sirven para todos.
   const extras = [
-    ...(frascos > cacao ? ["f-1406", "f-1426", "f-1418"] : []),
-    ...(cacao > 0 ? ["f-1411", "f-1425", "f-1417"] : []),
-    "f-1424",
-    "f-1419",
+    ...(frascos > cacao ? ["mani-abierto", "mani-textura", "mani-etiqueta"] : []),
+    ...(cacao > 0 ? ["cacao-abierto", "cacao-textura", "cacao-etiqueta"] : []),
+    "tostadas",
+    "bandera",
   ];
-  return [principal, ...extras].map((n) => `/inicio/packs/${n}.webp`);
+  return [principal, ...extras].map((n) => `/inicio/v2/packs/${n}.webp`);
 }

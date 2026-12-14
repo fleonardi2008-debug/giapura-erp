@@ -13,7 +13,7 @@ import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
 // Capturas de clientes (las mismas de la portada; quedaron afuera la 44, la 65 y la 67).
 const TESTIMONIOS = Array.from({ length: 74 }, (_, i) => i + 1)
   .filter((n) => ![44, 65, 67].includes(n))
-  .map((n) => `/inicio/tj_${String(n).padStart(2, "0")}.webp`);
+  .map((n) => `/inicio/v2/tj_${String(n).padStart(2, "0")}.webp`);
 
 function Desplegable({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -61,7 +61,7 @@ export function FichaPack({
             {/* key: al cambiar de sabores el carrusel vuelve a la primera foto */}
             <CarruselFotos key={pack.id} fotos={pack.fotos} alt={pack.nombre} />
             {off && (
-              <span className="absolute top-3 left-3 rounded-xl bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)] shadow-md">
+              <span className="absolute bottom-3 left-3 rounded-xl bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)] shadow-md">
                 {off}% OFF
               </span>
             )}
