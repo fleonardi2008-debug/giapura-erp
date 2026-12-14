@@ -1,5 +1,8 @@
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 
+/** Desde este monto en packs, el envío no se cobra (Flex y Andreani). */
+export const ENVIO_GRATIS_DESDE = 60000;
+
 export type FormaEnvio = "FLEX" | "DOMICILIO" | "SUCURSAL";
 
 /** ¿El código postal entra en la zona de Flex? `rangos`: un número o un rango "1000-1499" por línea. */

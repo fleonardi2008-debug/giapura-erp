@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
-import { NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
+import { ENVIO_GRATIS_DESDE, NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -102,12 +102,14 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     DOMICILIO: config.domicilioTachado,
     SUCURSAL: config.sucursalTachado,
   };
+  const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
+  const envioGratis = subtotal >= ENVIO_GRATIS_DESDE;
+  const cobrado = (precio: number) => (envioGratis ? 0 : precio);
   const elegida = opciones.find((o) => o.forma === formaVigente);
   const sucursalElegida = sucursal && sucursal.cp === datos.cp.trim() ? sucursal.s : null;
 
-  const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
   const unidades = Object.values(cantidades).reduce((a, c) => a + c, 0);
-  const total = subtotal + (elegida && subtotal > 0 ? elegida.precio : 0);
+  const total = subtotal + (elegida && subtotal > 0 ? cobrado(elegida.precio) : 0);
 
   function cambiar(id: string, delta: number) {
     setCantidades((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + delta) }));
@@ -130,7 +132,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         .filter((p) => (cantidades[p.id] ?? 0) > 0)
         .map((p) => `🥜 ${cantidades[p.id]} × ${p.nombre} (${plata(cantidades[p.id] * p.precio)})`),
       "",
-      `📦 Envío: ${formaVigente ? NOMBRE_FORMA[formaVigente] : ""}${elegida ? ` (${plata(elegida.precio)})` : ""}`,
+      `📦 Envío: ${formaVigente ? NOMBRE_FORMA[formaVigente] : ""}${elegida ? ` (${envioGratis ? "gratis" : plata(elegida.precio)})` : ""}`,
       formaVigente === "SUCURSAL" && sucursalElegida ? `🏤 ${textoSucursal(sucursalElegida)}` : null,
       `📍 Dirección: ${calle}`,
       datos.piso.trim() ? `🏢 Piso/Depto: ${datos.piso.trim()}` : null,
@@ -334,10 +336,10 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
               <TarjetaOpcion key={o.forma} activo={formaVigente === o.forma} onClick={() => setForma(o.forma)}>
                 <span className="flex flex-wrap items-baseline gap-x-2 font-medium">
                   <span>{NOMBRE_FORMA[o.forma]}</span>
-                  {tachadoDe[o.forma] > o.precio && (
-                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(tachadoDe[o.forma])}</span>
+                  {Math.max(tachadoDe[o.forma], o.precio) > cobrado(o.precio) && (
+                    <span className="font-normal text-[var(--muted-foreground)] line-through">{moneyAR(Math.max(tachadoDe[o.forma], o.precio))}</span>
                   )}
-                  <span>{moneyAR(o.precio)}</span>
+                  <span>{envioGratis ? "Gratis" : moneyAR(o.precio)}</span>
                 </span>
                 <span className="text-sm text-[var(--muted-foreground)]">
                   {o.detalle} Llega en {o.plazo}.
@@ -403,7 +405,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         <div className="mb-2 flex items-end justify-between gap-3">
           <span className="text-sm text-[var(--muted-foreground)]">
             {unidades > 0 ? `${unidades} ${unidades === 1 ? "pack" : "packs"}` : "Tu pedido"}
-            {elegida && subtotal > 0 && <span className="block text-xs">Incluye envío {moneyAR(elegida.precio)}</span>}
+            {elegida && subtotal > 0 && <span className="block text-xs">{envioGratis ? "Envío gratis" : `Incluye envío ${moneyAR(elegida.precio)}`}</span>}
           </span>
           <span className="text-right">
             <span className="block text-xs text-[var(--muted-foreground)]">Total</span>

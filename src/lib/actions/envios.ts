@@ -6,7 +6,7 @@ import { put } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
-import { cpEnAmba, lineasCpInvalidas } from "@/lib/envios";
+import { cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
@@ -101,14 +101,18 @@ export async function crearPedidoEnvios(formData: FormData) {
     });
   }
 
-  const costoEnvio = Number(
-    d.forma === "FLEX"
-      ? config.enviosFlexPrecio
-      : d.forma === "DOMICILIO"
-        ? config.enviosDomicilioPrecio
-        : config.enviosSucursalPrecio
-  );
-  const total = itemsParaCrear.reduce((a, i) => a + i.subtotal, 0) + costoEnvio;
+  const subtotal = itemsParaCrear.reduce((a, i) => a + i.subtotal, 0);
+  const costoEnvio =
+    subtotal >= ENVIO_GRATIS_DESDE
+      ? 0
+      : Number(
+          d.forma === "FLEX"
+            ? config.enviosFlexPrecio
+            : d.forma === "DOMICILIO"
+              ? config.enviosDomicilioPrecio
+              : config.enviosSucursalPrecio
+        );
+  const total = subtotal + costoEnvio;
 
   let comprobanteUrl: string | null = null;
   if (!tarjeta && comprobante instanceof File) {

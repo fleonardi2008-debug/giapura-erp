@@ -78,6 +78,7 @@ export function SeccionPacks({
             Llevá más, <span className="gia-grad">pagá menos</span>.
           </h2>
           <p className="gia-productos__sub">Envíos a todo el país con Andreani, y Flex en CABA y AMBA.</p>
+          <p className="relative mb-2 font-bold">🚚 Envío gratis en compras desde $60.000</p>
 
           <div ref={fila} className="gia-productos__grid">
             {FRASCOS.map((frascos) => {

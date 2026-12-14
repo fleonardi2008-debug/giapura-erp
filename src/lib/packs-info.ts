@@ -46,6 +46,6 @@ export const ALERGENOS = [
 export const CONSERVACION =
   "Guardala en un lugar fresco y seco, sin necesidad de heladera. Dura 12 meses desde su elaboración; la fecha está en la etiqueta. Si ves un poco de aceite arriba es normal: mezclá con una cuchara antes de usar.";
 export const ENVIOS =
-  "Enviamos con Andreani a todo el país, a domicilio o a sucursal, y con Flex en CABA y AMBA. El precio y el plazo se ven antes de pagar.";
+  "Enviamos con Andreani a todo el país, a domicilio o a sucursal, y con Flex en CABA y AMBA. El envío es gratis en compras desde $60.000. El precio y el plazo se ven antes de pagar.";
 export const GARANTIA =
   "Es muy poco común, pero si tu pedido llega roto o dañado escribinos apenas lo recibís (con una foto) por Instagram (@giapura.mani) o por WhatsApp y lo resolvemos sin costo: te lo reponemos.";

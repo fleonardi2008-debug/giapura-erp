@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ENVIO_GRATIS_DESDE } from "@/lib/envios";
 import { idPorDefecto } from "@/lib/ofertas";
 import { ENVIOS, GARANTIA, INFO_OFERTA } from "@/lib/packs-info";
 import { FotoPack } from "./foto-pack";
@@ -40,6 +41,16 @@ export function CarritoLateral({
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-2">
+          {unidades > 0 && (
+            <div className="rounded-xl bg-[var(--muted)] p-3 text-sm" aria-live="polite">
+              <p className="font-semibold">
+                {total >= ENVIO_GRATIS_DESDE ? "🚚 ¡Tenés envío gratis!" : `🚚 Te faltan ${moneyAR(ENVIO_GRATIS_DESDE - total)} para el envío gratis`}
+              </p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--background)]" aria-hidden="true">
+                <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.min(100, (total / ENVIO_GRATIS_DESDE) * 100)}%` }} />
+              </div>
+            </div>
+          )}
           {enCarrito.length === 0 && <p className="text-[var(--muted-foreground)]">Tu carrito está vacío.</p>}
           <ul className="space-y-4">
             {enCarrito.map((p) => (
@@ -110,7 +121,7 @@ export function CarritoLateral({
             <span className="font-semibold">Total estimado</span>
             <span className="text-2xl font-semibold tabular-nums">{moneyAR(total)}</span>
           </div>
-          <p className="mb-3 text-xs text-[var(--muted-foreground)]">El envío se elige y se calcula en el paso siguiente.</p>
+          <p className="mb-3 text-xs text-[var(--muted-foreground)]">{total >= ENVIO_GRATIS_DESDE ? "El envío es gratis; lo elegís en el paso siguiente." : "El envío se elige y se calcula en el paso siguiente."}</p>
           <Button type="button" size="lg" className="h-12 w-full rounded-full text-base" disabled={unidades === 0} onClick={onPagar}>
             Pagar
           </Button>

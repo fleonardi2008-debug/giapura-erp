@@ -15,7 +15,7 @@ export default async function EnviosPage() {
   return (
     <div className="gia-zona-sur">
       <p className="bg-[#240d08] px-4 py-2 text-center text-xs font-bold text-[#f5eedf] sm:text-sm">
-        🥜 Sin azúcar añadida · Sin aceites añadidos · Producción fresca · Envíos a toda Argentina 📦
+        🥜 Sin azúcar añadida · Sin aceites añadidos · Producción fresca · Envío gratis desde $60.000 📦
       </p>
       <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
