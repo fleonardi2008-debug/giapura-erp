@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { porcentajeDeCodigo } from "@/lib/actions/codigos";
+import { guardarCarrito } from "@/lib/actions/carrito";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
 import { medirMeta, medirPaso, visitaId } from "@/lib/medicion";
@@ -47,8 +48,8 @@ const PROVINCIAS = [
 /** Datos guardados en el navegador del cliente, solo si tilda la casilla. El DNI no se guarda. */
 const GUARDADOS = "gia_datos_v1";
 
-export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pack[] }) {
-  const [cantidades, setCantidades] = useState<Record<string, number>>({});
+export function EnviosPedidoForm({ config, packs, recuperado }: { config: Config; packs: Pack[]; recuperado?: Record<string, number> }) {
+  const [cantidades, setCantidades] = useState<Record<string, number>>(recuperado ?? {});
   const [datos, setDatos] = useState({
     cp: "",
     calle: "",
@@ -90,7 +91,19 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
   // Lo que está abierto encima de la página: la ficha de un pack, el carrito o el pedido (datos, envío y pago).
-  const [vista, setVista] = useState<Vista>(null);
+  const [vista, setVista] = useState<Vista>(recuperado ? { tipo: "carrito" } : null);
+  // El mail se toma cuando termina de escribirlo (al salir del campo), no letra por letra.
+  const [mailListo, setMailListo] = useState("");
+  const pagando = vista?.tipo === "pedido";
+  useEffect(() => {
+    if (!pagando || !mailListo) return;
+    const items = Object.entries(cantidades)
+      .filter(([, cantidad]) => cantidad > 0)
+      .map(([skuId, cantidad]) => ({ skuId, cantidad }));
+    if (items.length === 0) return;
+    const espera = setTimeout(() => guardarCarrito(mailListo, items).catch(() => {}), 1500);
+    return () => clearTimeout(espera);
+  }, [pagando, mailListo, cantidades]);
   const hayVista = vista !== null;
 
   useEffect(() => {
@@ -170,7 +183,8 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       if (previos && !datos.nombre && !datos.clienteEmail) {
         setDatos((d) => Object.fromEntries(Object.keys(d).map((k) => [k, typeof previos[k] === "string" ? previos[k] : ""])) as typeof d);
         setGuardar(true);
-      }
+        if (typeof previos.clienteEmail === "string") setMailListo(previos.clienteEmail);
+      } else if (datos.clienteEmail) setMailListo(datos.clienteEmail);
     } catch {}
     setVista({ tipo: "pedido" });
     medirMeta("InitiateCheckout", enCarrito());
@@ -379,7 +393,14 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           <div className="gia-co__datos">
             <section>
               <h2>Contacto</h2>
-              {campo("clienteEmail", "Correo electrónico", { type: "email", inputMode: "email", autoComplete: "email", required: true })}
+              {campo("clienteEmail", "Correo electrónico", {
+                type: "email",
+                inputMode: "email",
+                autoComplete: "email",
+                required: true,
+                onBlur: (e) => e.target.validity.valid && setMailListo(e.target.value.trim()),
+              })}
+              <p className="gia-co__gris mt-2 text-xs">Si no terminás la compra, te podemos mandar un recordatorio a este mail.</p>
             </section>
 
             <section>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { FRASCOS, preciosDeConfig } from "@/lib/ofertas";
 import { buttonVariants } from "@/components/ui/button";
+import { CarritoConfig } from "@/components/zona-sur/carrito-config";
+import { mailActivo } from "@/lib/mail";
 import { CodigosDescuento } from "@/components/zona-sur/codigos-descuento";
 import { EnviosConfigForm } from "@/components/zona-sur/envios-config-form";
 import { PixelConfig } from "@/components/zona-sur/pixel-config";
@@ -17,6 +19,13 @@ export default async function EnviosConfigPage() {
     prisma.codigoDescuento.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.zonaSurPedido.groupBy({ by: ["codigoDescuento"], where: { codigoDescuento: { not: null } }, _count: { _all: true } }),
   ]);
+
+  const hace30 = new Date();
+  hace30.setDate(hace30.getDate() - 30);
+  const carritos = await prisma.carritoAbandonado.findMany({
+    where: { updatedAt: { gt: hace30 } },
+    select: { programadoAt: true, volvioAt: true, compradoAt: true, bajaAt: true },
+  });
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -54,6 +63,18 @@ export default async function EnviosConfigPage() {
         }))}
       />
       <PixelConfig pixelId={config.metaPixelId} avisoActivo={avisoMetaActivo()} />
+      <CarritoConfig
+        activo={config.carritoActivo}
+        responderA={config.carritoResponderA}
+        claveCargada={mailActivo()}
+        numeros={{
+          dejaronMail: carritos.length,
+          conRecordatorio: carritos.filter((c) => c.programadoAt).length,
+          volvieron: carritos.filter((c) => c.volvioAt).length,
+          recuperados: carritos.filter((c) => c.volvioAt && c.compradoAt).length,
+          bajas: carritos.filter((c) => c.bajaAt).length,
+        }}
+      />
       <CodigosDescuento
         codigos={codigos.map((c) => ({
           id: c.id,

@@ -11,6 +11,7 @@ import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, mismaPersona, normalizarCodigo } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import { avisarCompraAMeta, datosParaMeta } from "@/lib/meta";
+import { carritoComprado } from "@/lib/carrito";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -191,6 +192,7 @@ export async function crearPedidoEnvios(formData: FormData) {
   revalidatePath("/pedidos-zona-sur/andreani");
   if (!tarjeta) {
     after(() => avisarCompraAMeta(pedido.id));
+    after(() => carritoComprado(d.clienteEmail));
     return { success: true, pedidoId: pedido.id };
   }
 

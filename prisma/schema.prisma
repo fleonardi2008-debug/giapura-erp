@@ -653,6 +653,8 @@ model ZonaSurConfig {
   rutaRetiro        String   @default("Zeballos 575, Bernal, Quilmes") // primera parada: donde se buscan las cajas con los pedidos
   rutaFin           String   @default("Zeballos 575, Bernal, Quilmes") // dónde termina el reparto; vacío = en la última entrega
   zonaRadioKm       Float    @default(5)
+  carritoActivo     Boolean  @default(true) // recordatorios por mail de carritos sin terminar (necesita RESEND_API_KEY)
+  carritoResponderA String? // a qué casilla le llegan las respuestas a esos mails
   metaPixelId       String? // número del píxel de Meta de /envios (no es secreto); vacío = sin píxel
   zonaPrecio        Decimal  @default(0) @db.Decimal(14, 2)
   cbuAlias          String?
@@ -727,4 +729,20 @@ model ZonaSurPedidoItem {
   cantidad  Int
   precioUnitario Decimal  @db.Decimal(14, 2)
   subtotal  Decimal       @db.Decimal(14, 2)
+}
+
+/// Alguien que dejó su mail en la pantalla de pago de /envios. Uno por mail: se actualiza si vuelve.
+model CarritoAbandonado {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  items        Json // [{ skuId, cantidad }]
+  mails        Json      @default("[]") // ids de los mails programados en Resend, para poder cancelarlos
+  programadoAt DateTime? // cuándo se programaron los últimos recordatorios
+  volvioAt     DateTime? // entró desde el link del mail
+  compradoAt   DateTime?
+  bajaAt       DateTime? // pidió no recibir más
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([programadoAt])
 }
