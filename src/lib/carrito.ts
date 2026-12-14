@@ -49,7 +49,7 @@ export function armarMail(n: number, lineas: { pack: Variante; cantidad: number 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:16px">
 <tr><td style="padding:28px 24px 8px">
-<img src="${TIENDA}/inicio/v2/logo-marron.webp" width="130" alt="Giapura" style="display:block;margin-bottom:22px">
+<img src="${TIENDA}/inicio/v2/logo-mail.png" width="130" alt="Giapura" style="display:block;margin-bottom:22px">
 <h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;color:#4a1c05">${t.titulo}</h1>
 <p style="margin:0;font-size:15px;line-height:1.6;color:#240d08">${t.parrafo}</p>
 </td></tr>
