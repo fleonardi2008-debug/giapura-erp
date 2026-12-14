@@ -1,7 +1,7 @@
 import { CACAO_POSIBLE, idVariante, sabores, type Frascos } from "@/lib/ofertas";
 import { cn } from "@/lib/utils";
 
-/** Cuántos de los frascos van con cacao. En la oferta de 2 no hay nada que elegir. */
+/** Cuántos de los frascos van con cacao. */
 export function SelectorCacao({ frascos, cacao, onElegir }: { frascos: Frascos; cacao: number; onElegir: (id: string) => void }) {
   const opciones = CACAO_POSIBLE[frascos];
   return (

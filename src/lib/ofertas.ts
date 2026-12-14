@@ -1,11 +1,11 @@
-// Las ofertas de /envios: llevá 2 (uno y uno), llevá 4 pagando 3 y llevá 6 pagando 4.
+// Las ofertas de /envios: llevá 2, llevá 4 pagando 3 y llevá 6 pagando 4.
 // Cada combinación de sabores es una opción del carrito, con id "o<frascos>-<frascos con cacao>".
 
 export const FRASCOS = [2, 4, 6] as const;
 export type Frascos = (typeof FRASCOS)[number];
 
-/** Cuántos frascos con cacao puede llevar cada oferta. En la de 2 va uno de cada uno. */
-export const CACAO_POSIBLE: Record<Frascos, number[]> = { 2: [1], 4: [0, 1, 2], 6: [0, 1, 2, 3] };
+/** Cuántos frascos con cacao puede llevar cada oferta. */
+export const CACAO_POSIBLE: Record<Frascos, number[]> = { 2: [0, 1, 2], 4: [0, 1, 2], 6: [0, 1, 2, 3] };
 
 export type PreciosOfertas = Record<Frascos, { precio: number; tachado: number | null }>;
 

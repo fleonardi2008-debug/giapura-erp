@@ -8,8 +8,8 @@ const INGREDIENTES_CACAO = "Maní (84%), chocolate 70% cacao (16%), café (0,28%
 export const INFO_OFERTA: Record<Frascos, { titulo: string; flecha: string; descripcion: string; destacada?: boolean }> = {
   2: {
     titulo: "Llevate 2",
-    flecha: "Para probar los dos",
-    descripcion: "Un frasco de pasta de maní 100% natural y uno con cacao. Los dos sabores de Giapura.",
+    flecha: "Elegí tus dos sabores",
+    descripcion: "Dos frascos a elección: 100% maní, con cacao o uno de cada uno.",
   },
   4: {
     titulo: "Llevate 4, pagá 3",
