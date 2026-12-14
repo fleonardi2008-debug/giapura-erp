@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
+import { idDeNombre } from "@/lib/ofertas";
 import { confirmarPago, mercadoPagoActivo } from "@/lib/mercadopago";
 import { IrAWhatsapp } from "@/components/zona-sur/ir-a-whatsapp";
+import { MedirCompra } from "@/components/zona-sur/medicion";
 
 export const dynamic = "force-dynamic";
 
@@ -28,11 +30,20 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
 
   // El mensaje con los datos del pedido solo se arma si Mercado Pago confirma que ese pago es de ese pedido.
   let url: string | null = null;
+  let compra: React.ComponentProps<typeof MedirCompra> | null = null;
   if (aprobado) {
     const [pedido, config] = await Promise.all([
       prisma.zonaSurPedido.findUnique({ where: { id: resultado.pedidoId! }, include: { items: true } }),
       prisma.zonaSurConfig.findUnique({ where: { id: "singleton" } }),
     ]);
+    if (pedido && pedido.canal === "ENVIOS" && config?.metaPixelId) {
+      compra = {
+        pixelId: config.metaPixelId,
+        pedidoId: pedido.id,
+        total: Number(pedido.total),
+        productos: pedido.items.map((i) => ({ id: idDeNombre(i.nombre), cantidad: i.cantidad, precio: Number(i.precioUnitario) })),
+      };
+    }
     const numero = config?.whatsappContacto.replace(/\D/g, "");
     if (pedido && numero) {
       const plata = (n: number) => `$${n.toLocaleString("es-AR")}`;
@@ -81,7 +92,8 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
               ? "Mercado Pago todavía lo está revisando. Cuando se apruebe, preparamos tu pedido."
               : "No se te cobró este pedido. Podés volver a intentarlo."}
         </p>
-        {url && <IrAWhatsapp url={url} />}
+        {compra && <MedirCompra {...compra} />}
+        {url && <IrAWhatsapp url={url} espera={compra ? 1500 : 0} />}
         {!aprobado && !enProceso && (
           <a href="/envios" className="underline">
             Volver a la página de pedidos

@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { put } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { porcentajeDeCodigo } from "@/lib/actions/codigos";
@@ -9,6 +10,7 @@ import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, normalizarCodigo } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
+import { avisarCompraAMeta, datosParaMeta } from "@/lib/meta";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -142,6 +144,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       ? `${[calleYNumero, d.piso, d.ciudad, d.provincia].filter(Boolean).join(", ")} (CP ${cp})`
       : `${textoSucursal(sucursal!)} (vive en ${calleYNumero}, ${d.ciudad}, CP ${cp})`;
 
+  const visitaId = z.uuid().safeParse(campo("visitaId")).data ?? null;
   const pedido = await prisma.zonaSurPedido.create({
     data: {
       clienteNombre: d.clienteNombre,
@@ -164,6 +167,8 @@ export async function crearPedidoEnvios(formData: FormData) {
       comprobanteUrl,
       descuento,
       codigoDescuento: cupon || null,
+      visitaId,
+      metaDatos: await datosParaMeta(),
       costoEnvio,
       envioAConfirmar: false,
       total,
@@ -173,7 +178,10 @@ export async function crearPedidoEnvios(formData: FormData) {
 
   revalidatePath("/pedidos-envios");
   revalidatePath("/pedidos-zona-sur/andreani");
-  if (!tarjeta) return { success: true };
+  if (!tarjeta) {
+    after(() => avisarCompraAMeta(pedido.id));
+    return { success: true, pedidoId: pedido.id };
+  }
 
   try {
     const pagarEn = await crearCobro({

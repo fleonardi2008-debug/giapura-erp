@@ -4,6 +4,8 @@ import { FRASCOS, preciosDeConfig } from "@/lib/ofertas";
 import { buttonVariants } from "@/components/ui/button";
 import { CodigosDescuento } from "@/components/zona-sur/codigos-descuento";
 import { EnviosConfigForm } from "@/components/zona-sur/envios-config-form";
+import { PixelConfig } from "@/components/zona-sur/pixel-config";
+import { avisoMetaActivo } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +53,7 @@ export default async function EnviosConfigPage() {
           tachado: String(precios[frascos].tachado ?? 0),
         }))}
       />
+      <PixelConfig pixelId={config.metaPixelId} avisoActivo={avisoMetaActivo()} />
       <CodigosDescuento
         codigos={codigos.map((c) => ({
           id: c.id,

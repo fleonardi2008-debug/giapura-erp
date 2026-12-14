@@ -5,6 +5,7 @@ import { EnviosPedidoForm } from "@/components/zona-sur/envios-form";
 import { ScriptOriginal, SeccionOriginal } from "@/components/zona-sur/seccion-original";
 import { EncabezadoTienda } from "@/components/zona-sur/encabezado-tienda";
 import { PieTienda } from "@/components/zona-sur/pie-tienda";
+import { MedirVisita } from "@/components/zona-sur/medicion";
 import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
@@ -18,6 +19,7 @@ export default async function EnviosPage() {
 
   return (
     <div className="gia-zona-sur">
+      <MedirVisita pixelId={config.metaPixelId} />
       <EncabezadoTienda />
       <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm

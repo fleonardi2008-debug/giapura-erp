@@ -604,6 +604,21 @@ model CodigoDescuento {
   createdAt  DateTime @default(now())
 }
 
+/// Una visita a /envios (una por pestaña abierta) y hasta dónde llegó. No guarda datos personales.
+model EnviosVisita {
+  id          String    @id // lo genera el navegador
+  fuente      String // meta, instagram, google, directo...
+  campania    String? // utm_campaign
+  anuncio     String? // utm_content
+  celular     Boolean   @default(false)
+  vioPackAt   DateTime?
+  carritoAt   DateTime?
+  pagoAt      DateTime? // abrió el formulario del pedido
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
 model ZonaSurConfig {
   id                String   @id @default("singleton")
   zonaNombre        String   @default("Zona Sur")
@@ -637,6 +652,7 @@ model ZonaSurConfig {
   rutaRetiro        String   @default("Zeballos 575, Bernal, Quilmes") // primera parada: donde se buscan las cajas con los pedidos
   rutaFin           String   @default("Zeballos 575, Bernal, Quilmes") // dónde termina el reparto; vacío = en la última entrega
   zonaRadioKm       Float    @default(5)
+  metaPixelId       String? // número del píxel de Meta de /envios (no es secreto); vacío = sin píxel
   zonaPrecio        Decimal  @default(0) @db.Decimal(14, 2)
   cbuAlias          String?
   titularCuenta     String?
@@ -684,6 +700,9 @@ model ZonaSurPedido {
   pagaCon        Decimal?             @db.Decimal(14, 2) // solo si metodoPago = EFECTIVO, para saber cuánto vuelto llevar
   descuento      Decimal              @default(0) @db.Decimal(14, 2) // descuento por pagar en efectivo, ya restado del total
   codigoDescuento String? // el código que usó en la página de envíos
+  visitaId        String? // visita de /envios de la que salió (EnviosVisita.id)
+  metaDatos       Json? // datos del navegador para avisarle la compra a Meta; se borran al avisar
+  metaAvisadoAt   DateTime? // cuándo se le avisó la compra a Meta desde el servidor
   total          Decimal              @db.Decimal(14, 2)
   estado         ZonaSurEstado        @default(PENDIENTE)
   nota           String?

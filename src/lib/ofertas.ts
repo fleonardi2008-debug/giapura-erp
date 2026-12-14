@@ -39,6 +39,12 @@ export function variantes(precios: PreciosOfertas): Variante[] {
   );
 }
 
+/** El id de la oferta a partir del nombre guardado en el pedido (para avisarle a Meta siempre el mismo producto). */
+export function idDeNombre(nombre: string): string {
+  const m = nombre.match(/^Llevate (\d+) \(\d+ maní \+ (\d+) con cacao\)$/);
+  return m ? `o${m[1]}-${m[2]}` : nombre;
+}
+
 type Config = Record<`enviosOferta${Frascos}${"Precio" | "Tachado"}`, unknown>;
 
 export function preciosDeConfig(config: Config): PreciosOfertas {

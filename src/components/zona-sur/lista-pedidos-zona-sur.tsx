@@ -77,6 +77,11 @@ export async function ListaPedidosZonaSur({
         </div>
         <div className="flex flex-wrap gap-2">
           {envios && <ExportarRedchat />}
+          {envios && (
+            <Link href="/pedidos-envios/estadisticas" className={cn(buttonVariants({ variant: "secondary" }))}>
+              Estadísticas
+            </Link>
+          )}
           <Link href="/pedidos-zona-sur/ruta" className={cn(buttonVariants({ variant: "secondary" }))}>
             Ruta de reparto
           </Link>

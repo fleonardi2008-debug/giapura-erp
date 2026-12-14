@@ -3,18 +3,22 @@
 import { useEffect } from "react";
 
 /** Abre WhatsApp con el pedido y deja el botón por si el cliente vuelve atrás. */
-export function IrAWhatsapp({ url }: { url: string }) {
+export function IrAWhatsapp({ url, espera = 0 }: { url: string; espera?: number }) {
   useEffect(() => {
     // Una sola vez por pedido: si vuelve atrás desde WhatsApp no se abre de nuevo solo.
     const clave = `wa-${url.length}-${url.slice(-40)}`;
-    try {
-      if (sessionStorage.getItem(clave)) return;
-      sessionStorage.setItem(clave, "1");
-    } catch {
-      // sin memoria del navegador: se abre igual
-    }
-    window.location.href = url;
-  }, [url]);
+    // La espera le da tiempo al píxel a avisar la compra antes de salir de la página.
+    const id = setTimeout(() => {
+      try {
+        if (sessionStorage.getItem(clave)) return;
+        sessionStorage.setItem(clave, "1");
+      } catch {
+        // sin memoria del navegador: se abre igual
+      }
+      window.location.href = url;
+    }, espera);
+    return () => clearTimeout(id);
+  }, [url, espera]);
 
   return (
     <a

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { porcentajeDeCodigo } from "@/lib/actions/codigos";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
+import { medirMeta, medirPaso, visitaId } from "@/lib/medicion";
 import { ENVIO_GRATIS_DESDE, NOMBRE_FORMA, conDescuento, cpEnAmba, normalizarCodigo, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
@@ -134,11 +135,28 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
 
   function cambiar(id: string, delta: number) {
     setCantidades((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + delta) }));
+    const p = packs.find((x) => x.id === id);
+    if (p && delta > 0) {
+      medirMeta("AddToCart", [{ id, cantidad: delta, precio: p.precio }]);
+      medirPaso("carrito");
+    }
   }
   // Al agregar desde la página o desde la ficha se abre el carrito, como en la tienda original.
   function agregar(id: string, cantidad: number) {
     cambiar(id, cantidad);
     setVista({ tipo: "carrito" });
+  }
+  function verPack(id: string) {
+    setVista({ tipo: "pack", id });
+    const p = packs.find((x) => x.id === id);
+    if (p) medirMeta("ViewContent", [{ id, cantidad: 1, precio: p.precio }]);
+    medirPaso("pack");
+  }
+  const enCarrito = () => packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ id: p.id, cantidad: cantidades[p.id], precio: p.precio }));
+  function irAPagar() {
+    setVista({ tipo: "pedido" });
+    medirMeta("InitiateCheckout", enCarrito());
+    medirPaso("pago");
   }
   const packAbierto = vista?.tipo === "pack" ? packs.find((p) => p.id === vista.id) : undefined;
 
@@ -193,6 +211,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
     const items = packs.filter((p) => (cantidades[p.id] ?? 0) > 0).map((p) => ({ skuId: p.id, cantidad: cantidades[p.id] }));
     formData.set("items", JSON.stringify(items));
     formData.set("forma", formaVigente);
+    formData.set("visitaId", visitaId());
     if (formaVigente === "SUCURSAL" && sucursalElegida) formData.set("sucursalId", String(sucursalElegida.id));
     formData.set("metodoPago", conTarjeta ? "TARJETA" : "TRANSFERENCIA");
 
@@ -217,6 +236,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           window.location.href = res.pagarEn;
           return;
         }
+        if (res && "pedidoId" in res) medirMeta("Purchase", enCarrito(), total, res.pedidoId);
         setEnviado(true);
         const url = urlWhatsapp();
         if (url) window.location.href = url;
@@ -272,7 +292,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         cantidades={cantidades}
         onCambiar={cambiar}
         onAgregar={agregar}
-        onVer={(id) => setVista({ tipo: "pack", id })}
+        onVer={verPack}
       />
 
       {packAbierto && (
@@ -282,7 +302,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           otros={packs.filter((p) => p.frascos !== packAbierto.frascos && p.id === idPorDefecto(p.frascos))}
           whatsapp={config.whatsappContacto}
           onAgregar={agregar}
-          onVer={(id) => setVista({ tipo: "pack", id })}
+          onVer={verPack}
           onCerrar={cerrarVista}
         />
       )}
@@ -292,7 +312,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
           cantidades={cantidades}
           onCambiar={cambiar}
           onCerrar={cerrarVista}
-          onPagar={() => setVista({ tipo: "pedido" })}
+          onPagar={irAPagar}
         />
       )}
 
