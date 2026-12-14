@@ -127,9 +127,19 @@ export function FichaPack({
           </div>
         </div>
 
+        <section className="space-y-5">
+          <h2 className="text-center text-2xl sm:text-3xl">Capturas reales de clientes que ya la probaron.</h2>
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+            {TESTIMONIOS.map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt="Captura de un mensaje de un cliente de Giapura" loading="lazy" width={650} height={650} className="h-auto w-[78%] shrink-0 snap-center rounded-2xl sm:w-80" />
+            ))}
+          </div>
+        </section>
+
         {otros.length > 0 && (
           <section className="space-y-5 text-center">
-            <h2 className="text-3xl">Suma otro pack</h2>
+            <h2 className="text-3xl">Sumá otro pack para regalar</h2>
             <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3 sm:gap-5">
               {otros.map((p) => (
                 <div key={p.id} className="flex flex-col gap-2 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-2.5 sm:p-4">
@@ -149,16 +159,6 @@ export function FichaPack({
             </div>
           </section>
         )}
-
-        <section className="space-y-5">
-          <h2 className="text-center text-2xl sm:text-3xl">Capturas reales de clientes que ya la probaron.</h2>
-          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
-            {TESTIMONIOS.map((src) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt="Captura de un mensaje de un cliente de Giapura" loading="lazy" width={650} height={650} className="h-auto w-[78%] shrink-0 snap-center rounded-2xl sm:w-80" />
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );

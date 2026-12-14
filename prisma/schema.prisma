@@ -607,12 +607,12 @@ model ZonaSurConfig {
   ecoPrecioEnvio    Decimal  @default(5000) @db.Decimal(14, 2) // página Desafío Eco YPF: precio del envío a domicilio
   ecoFechaEntrega   String   @default("Domingo 29 de noviembre") // página Desafío Eco YPF: cuándo se entrega
   // Ofertas de /envios: llevá 2, 4 (pagá 3) y 6 (pagá 4). Tachado 0 = sin tachar.
-  enviosOferta2Precio Decimal @default(22660) @db.Decimal(14, 2)
+  enviosOferta2Precio Decimal @default(23990) @db.Decimal(14, 2)
   enviosOferta2Tachado Decimal @default(0) @db.Decimal(14, 2)
   enviosOferta4Precio Decimal @default(33990) @db.Decimal(14, 2)
-  enviosOferta4Tachado Decimal @default(45320) @db.Decimal(14, 2)
-  enviosOferta6Precio Decimal @default(45320) @db.Decimal(14, 2)
-  enviosOferta6Tachado Decimal @default(67980) @db.Decimal(14, 2)
+  enviosOferta4Tachado Decimal @default(45990) @db.Decimal(14, 2)
+  enviosOferta6Precio Decimal @default(45990) @db.Decimal(14, 2)
+  enviosOferta6Tachado Decimal @default(67990) @db.Decimal(14, 2)
   enviosFlexPrecio      Decimal @default(6500) @db.Decimal(14, 2) // página /envios: Flex (reparto propio, CABA y AMBA)
   enviosDomicilioPrecio Decimal @default(10990) @db.Decimal(14, 2) // página /envios: Andreani a domicilio
   enviosDomicilioTachado Decimal @default(15990) @db.Decimal(14, 2) // precio tachado de Andreani a domicilio; 0 = no se muestra

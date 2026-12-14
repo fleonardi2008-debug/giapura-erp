@@ -1,5 +1,4 @@
 /* Estilos originales de la pagina de inicio de Giapura (generado). */
-@import url('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 @font-face {
     font-family: 'Aileron';
@@ -23,7 +22,7 @@
     --gia-btn-hover: #351203;
     --gia-crema: #f5cf89;
     --gia-line: rgba(36,13,8,0.14);
-    --gia-display: 'Playfair Display', ui-serif, Georgia, serif;
+    --gia-display: var(--font-titulos), ui-sans-serif, sans-serif;
     --gia-sans: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
     --gia-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -154,7 +153,7 @@
      no sobre el <img>: aplicado directo a un <img> varios navegadores lo
      ignoran. */
   .gia-pagina .gia-comprar__frasco {
-    display: flex; justify-content: center; margin: -1.75rem -1.5rem -1.5rem; position: relative; z-index: 4;
+    display: flex; justify-content: center; margin: 0 -1.5rem -1.5rem; position: relative; z-index: 4;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 87%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 87%, transparent 100%);
     -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
@@ -184,7 +183,6 @@
     .gia-pagina .gia-comprar__frasco img {
       max-width: 100%;
       border-radius: 1.5rem; border: 1px solid rgba(245,207,137,.45);
-      box-shadow: 0 18px 38px -18px rgba(36,13,8,.5), 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.2);
     }
     .gia-pagina .gia-comprar__texto { text-align: left; }
     .gia-pagina .gia-caract li { align-items: flex-start; text-align: left; }
@@ -232,7 +230,7 @@
 
 
   /* ============================== GRACIAS ============================== */
-  .gia-pagina .gia-gracias { background: var(--gia-dark); color: var(--gia-paper); padding: 6rem 0 4.5rem; }
+  .gia-pagina .gia-gracias { background: var(--gia-dark); color: var(--gia-paper); padding: 5rem 0 2rem; }
   .gia-pagina .gia-gracias__eyebrow { font-size: .875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; color: var(--gia-gold-bright); }
   .gia-pagina .gia-gracias__copy { margin: 2.5rem auto 0; max-width: 42rem; display: flex; flex-direction: column; gap: 1.5rem; font-size: 1.125rem; font-weight: 700; line-height: 1.6; color: rgba(245,238,223,.85); }
   .gia-pagina .gia-gracias__copy p { margin: 0; }
@@ -247,15 +245,15 @@
 
   /* Relato: album de fotos pegadas, con notas a mano y un hilo dibujado que une una diapositiva con la siguiente.
      Se desliza con el dedo; en compu, con flechas. */
-  .gia-pagina .gia-relato { position: relative; z-index: 2; margin: 3rem 0 0; }
-  .gia-pagina .gia-relato__pista { position: relative; display: flex; align-items: center; gap: 2.75rem; overflow-x: auto; scroll-snap-type: x mandatory; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 1.75rem 11vw 1.5rem; -ms-overflow-style: none; scrollbar-width: none; outline-offset: 4px; }
+  .gia-pagina .gia-relato { position: relative; z-index: 2; margin: .5rem 0 0; }
+  .gia-pagina .gia-relato__pista { position: relative; display: flex; align-items: flex-start; gap: 2.75rem; overflow-x: auto; scroll-snap-type: x mandatory; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 1.75rem 11vw 1.5rem; -ms-overflow-style: none; scrollbar-width: none; outline-offset: 4px; }
   .gia-pagina .gia-relato__pista::-webkit-scrollbar { display: none; }
   .gia-pagina .gia-diap { position: relative; z-index: 1; flex: 0 0 auto; width: 78vw; max-width: 19rem; display: flex; flex-direction: column; scroll-snap-align: center; scroll-snap-stop: always; text-align: left; }
   .gia-pagina .gia-album { display: grid; grid-template-columns: repeat(12, 1fr); align-items: start; }
   .gia-pagina .gia-foto { position: relative; margin: 0; padding: .5rem; border-radius: 3px; background: #f7f1e3; transform: rotate(var(--rot, 0deg)); }
   .gia-pagina .gia-foto::before { content: ""; position: absolute; top: -.6rem; left: 50%; width: 3.4rem; height: 1.15rem; margin-left: -1.7rem; background: rgba(245,207,137,.6); transform: rotate(var(--cinta, -3deg)); }
   .gia-pagina .gia-foto img { display: block; width: 100%; height: auto; max-width: 100%; }
-  .gia-pagina .gia-foto figcaption { padding: .6rem .3rem .15rem; text-align: center; color: var(--gia-btn); font-family: 'Nanum Pen Script', 'Segoe Script', cursive; font-size: 1.5rem; line-height: 1.05; }
+  .gia-pagina .gia-foto figcaption { padding: .6rem .3rem .15rem; text-align: center; color: var(--gia-btn); font-family: var(--font-mano), 'Segoe Script', cursive; font-size: 1.5rem; line-height: 1.05; }
   .gia-pagina .gia-foto:has(figcaption) { z-index: 5 !important; }
   /* una sola foto: centrada, del tamano que le corresponde (sin recortar) */
   .gia-pagina .gia-album--1 .gia-foto { grid-column: 1 / -1; justify-self: center; --rot: -1.5deg; }
@@ -295,7 +293,7 @@
 
 
   /* ============================== FAQ ============================== */
-  .gia-pagina .gia-faq { background: var(--gia-bg); padding: 4.75rem 0 2rem; }
+  .gia-pagina .gia-faq { background: var(--gia-bg); padding: 2.5rem 0 .5rem; }
   .gia-pagina .gia-faq h2 { font-family: var(--gia-display); font-size: 1.75rem; font-weight: 600; white-space: nowrap; }
   .gia-pagina .gia-faq__lista { margin-top: 2.5rem; display: flex; flex-direction: column; gap: .6rem; max-width: 48rem; margin-left: auto; margin-right: auto; }
   .gia-pagina .gia-faq details { border-radius: 1rem; border: 1px solid var(--gia-line); background: var(--gia-bg2); padding: .85rem 1.15rem; text-align: left; }
@@ -310,7 +308,7 @@
 
 
   /* ============================ COBERTURA ============================ */
-  .gia-pagina .gia-envios { background: var(--gia-bg2); padding: 5.75rem 0 2rem; }
+  .gia-pagina .gia-envios { background: var(--gia-bg2); padding: 2.25rem 0 2rem; }
   .gia-pagina .gia-envios__grid { display: grid; gap: 3rem; align-items: center; max-width: 64rem; margin: 0 auto; }
   .gia-pagina .gia-envios__col { text-align: left; }
   .gia-pagina .gia-envios__eyebrow { font-size: .875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--gia-gold); }

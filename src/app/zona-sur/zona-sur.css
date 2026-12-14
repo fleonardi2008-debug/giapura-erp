@@ -34,11 +34,11 @@
 .gia-zona-sur h1,
 .gia-zona-sur h2,
 .gia-zona-sur h3 {
-  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+  font-family: var(--font-titulos, var(--font-playfair)), ui-serif, Georgia, serif;
 }
 
 .gia-zona-sur .gia-mano {
-  font-family: var(--font-nanum-pen), "Segoe Script", cursive;
+  font-family: var(--font-mano, var(--font-nanum-pen)), "Segoe Script", cursive;
 }
 
 .gia-zona-sur .gia-pack-nombre {

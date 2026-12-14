@@ -17,15 +17,16 @@ Array.prototype.forEach.call(document.querySelectorAll('.gia-pagina'), function 
   /* ---------- Patron continuo: todas las capas comparten la misma grilla (origen = inicio de la pagina),
      asi el dibujo no se corta ni se desfasa entre secciones ---------- */
   function alinearPatron() {
-    raiz.querySelectorAll('.gia-patron > div').forEach(function (capaPatron) {
-      var seccion = capaPatron.closest('section');
-      if (seccion) capaPatron.style.backgroundPosition = '0px ' + (-seccion.offsetTop) + 'px';
+    // Todas las capas de la pagina, tambien las que no maneja este script (la de las ofertas).
+    document.querySelectorAll('.gia-patron > div').forEach(function (capaPatron) {
+      var arriba = capaPatron.getBoundingClientRect().top + window.scrollY;
+      capaPatron.style.backgroundPosition = '0px ' + (-Math.round(arriba)) + 'px';
     });
   }
   alinearPatron();
   window.addEventListener('load', alinearPatron);
   window.addEventListener('resize', alinearPatron);
-  if ('ResizeObserver' in window) new ResizeObserver(alinearPatron).observe(raiz);
+  if ('ResizeObserver' in window) new ResizeObserver(alinearPatron).observe(document.body);
 
   /* ---------- Puente de color: curva smootherstep, sin animar ---------- */
   var COLOR = { bg: [236,225,204], bg2: [245,238,223], dark: [36,13,8], marron: [74,28,5] };

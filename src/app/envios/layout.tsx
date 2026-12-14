@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Nanum_Pen_Script } from "next/font/google";
+import { Inter, Caveat } from "next/font/google";
 import "@fontsource/aileron/700.css";
 import "../zona-sur/zona-sur.css";
 import "./inicio.css";
@@ -10,18 +10,20 @@ export const metadata: Metadata = {
   description: "Pedí tus packs de Giapura y te los mandamos a tu casa.",
 };
 
-const playfair = Playfair_Display({
+const titulos = Inter({
   subsets: ["latin"],
   weight: ["400", "600", "700"],
-  variable: "--font-playfair",
+  style: ["normal", "italic"],
+  variable: "--font-titulos",
 });
 
-const nanumPen = Nanum_Pen_Script({
+// Letra a mano de las notas: esta trae los acentos, la anterior no.
+const mano = Caveat({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-nanum-pen",
+  weight: ["500", "700"],
+  variable: "--font-mano",
 });
 
 export default function EnviosLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${playfair.variable} ${nanumPen.variable}`}>{children}</div>;
+  return <div className={`${titulos.variable} ${mano.variable}`}>{children}</div>;
 }
