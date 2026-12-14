@@ -339,4 +339,6 @@
 /* Logo navideño: las luces van en un dibujo aparte encima del logo, que titila solo. */
 .gia-pagina .gia-navidad { display: inline-block; position: relative; aspect-ratio: 582 / 181; }
 .gia-pagina .gia-navidad img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* canto oscuro para que las letras tengan volumen */
+.gia-pagina .gia-navidad img:first-child { filter: drop-shadow(1px 1px 0 #7a3d10) drop-shadow(1px 2px 0 #5a2a08); }
 .gia-pagina .gia-navidad .gia-luces { inset: auto; left: -6.873%; top: -5.525%; width: 113.746%; height: 112.707%; max-width: none; pointer-events: none; }
