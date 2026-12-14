@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { direccionSegunHost } from "@/lib/dominio";
 import { idDeNombre } from "@/lib/ofertas";
 
 /**
@@ -21,6 +22,7 @@ export async function datosParaMeta() {
   return {
     fbp: c.get("_fbp")?.value.slice(0, 500) ?? null,
     fbc: c.get("_fbc")?.value.slice(0, 1000) ?? null,
+    pagina: `${direccionSegunHost(h.get("host"))}/envios`,
     ip: h.get("x-forwarded-for")?.split(",")[0].trim() || null,
     agente: h.get("user-agent")?.slice(0, 500) ?? null,
   };
@@ -55,7 +57,7 @@ export async function avisarCompraAMeta(pedidoId: string) {
 
   try {
     const pedido = await prisma.zonaSurPedido.findUniqueOrThrow({ where: { id: pedidoId }, include: { items: true } });
-    const nav = (pedido.metaDatos ?? {}) as Partial<Record<"fbp" | "fbc" | "ip" | "agente", string | null>>;
+    const nav = (pedido.metaDatos ?? {}) as Partial<Record<"fbp" | "fbc" | "ip" | "agente" | "pagina", string | null>>;
     const [nombre, ...apellidos] = pedido.clienteNombre.trim().split(/\s+/);
     const apellido = llano(apellidos.join(""));
     const res = await fetch(`${API}/${config.metaPixelId}/events`, {
@@ -71,7 +73,7 @@ export async function avisarCompraAMeta(pedidoId: string) {
             event_time: Math.floor((pedido.pagadoAt ?? pedido.createdAt).getTime() / 1000),
             event_id: pedido.id,
             action_source: "website",
-            event_source_url: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "giapura-erp.vercel.app"}/envios`,
+            event_source_url: nav.pagina ?? `${direccionSegunHost(null)}/envios`,
             user_data: {
               em: [hash(pedido.clienteEmail.trim().toLowerCase())],
               ph: [hash(telefonoInternacional(pedido.clienteTelefono))],

@@ -1,12 +1,25 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { esDominioTienda } from "@/lib/dominio";
 
 const RUTA_FABRICA = "/produccion";
 // Además de Producción, el operador arma los pedidos (fulfillment): ve e imprime las etiquetas de Zona Sur.
 const RUTAS_OPERADOR = [RUTA_FABRICA, "/etiquetas", "/imprimir-etiquetas"];
 
 export async function proxy(request: NextRequest) {
+  // En el dominio de la tienda no hay ERP: la portada es /envios y los links viejos de Shopify
+  // (/products, /collections, /cart...) llevan a la portada, conservando los datos del anuncio.
+  if (esDominioTienda(request.headers.get("host"))) {
+    const url = request.nextUrl.clone();
+    if (url.pathname === "/") {
+      url.pathname = "/envios";
+      return NextResponse.rewrite(url);
+    }
+    url.pathname = "/";
+    return NextResponse.redirect(url);
+  }
+
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
 
   if (!token) {

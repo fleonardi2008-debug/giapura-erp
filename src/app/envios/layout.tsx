@@ -7,7 +7,7 @@ import "./packs.css";
 import "./extras.css";
 
 export const metadata: Metadata = {
-  title: "Envíos | Giapura",
+  title: "Giapura",
   description: "Pedí tus packs de Giapura y te los mandamos a tu casa.",
 };
 

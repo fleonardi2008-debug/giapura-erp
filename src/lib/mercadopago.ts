@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { after } from "next/server";
 import { prisma } from "@/lib/db";
+import { direccionSegunHost } from "@/lib/dominio";
 import { avisarCompraAMeta } from "@/lib/meta";
 
 /**
@@ -10,10 +12,6 @@ const API = "https://api.mercadopago.com";
 
 export function mercadoPagoActivo() {
   return Boolean(process.env.MP_ACCESS_TOKEN?.trim());
-}
-
-function direccionDelSitio() {
-  return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "giapura-erp.vercel.app"}`;
 }
 
 async function mp(ruta: string, init?: RequestInit) {
@@ -38,7 +36,7 @@ export async function crearCobro(pedido: {
   items: { nombre: string; cantidad: number; precioUnitario: number }[];
   costoEnvio: number;
 }): Promise<string> {
-  const volver = `${direccionDelSitio()}/envios/pago`;
+  const volver = `${direccionSegunHost((await headers()).get("host"))}/envios/pago`;
   const items = [
     ...pedido.items.map((i) => ({ title: i.nombre.slice(0, 256), quantity: i.cantidad, unit_price: i.precioUnitario.toFixed(2) })),
     ...(pedido.costoEnvio > 0 ? [{ title: "Envío", quantity: 1, unit_price: pedido.costoEnvio.toFixed(2) }] : []),
