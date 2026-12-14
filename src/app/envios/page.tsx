@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function EnviosPage() {
   const config = await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
   const packs = variantes(preciosDeConfig(config));
+  const popup = await prisma.codigoDescuento.findFirst({ where: { enPopup: true, activo: true } });
 
   return (
     <div className="gia-zona-sur">
@@ -39,7 +40,7 @@ export default async function EnviosPage() {
       />
       <SeccionOriginal html={HTML_SECCIONES} />
       <PieTienda whatsapp={config.whatsappContacto} />
-      <PopupDescuento />
+      {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} />}
       <ScriptOriginal />
     </div>
   );

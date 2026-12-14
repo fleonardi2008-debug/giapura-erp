@@ -594,6 +594,16 @@ enum ZonaSurEstado {
 // Config de una fila única ("singleton"), editable desde el panel: zona de
 // envío (centro + radio en km), precio, datos de transferencia y el punto de
 // encuentro vigente de cada lugar (texto libre, se actualiza semana a semana).
+/// Códigos de descuento de la página de envíos (porcentaje sobre los packs).
+model CodigoDescuento {
+  id         String   @id @default(cuid())
+  codigo     String   @unique // en mayúsculas
+  porcentaje Int
+  activo     Boolean  @default(true)
+  enPopup    Boolean  @default(false) // el que ofrece el popup de la página (uno solo)
+  createdAt  DateTime @default(now())
+}
+
 model ZonaSurConfig {
   id                String   @id @default("singleton")
   zonaNombre        String   @default("Zona Sur")
@@ -673,6 +683,7 @@ model ZonaSurPedido {
   comprobanteUrl String? // solo si metodoPago = TRANSFERENCIA
   pagaCon        Decimal?             @db.Decimal(14, 2) // solo si metodoPago = EFECTIVO, para saber cuánto vuelto llevar
   descuento      Decimal              @default(0) @db.Decimal(14, 2) // descuento por pagar en efectivo, ya restado del total
+  codigoDescuento String? // el código que usó en la página de envíos
   total          Decimal              @db.Decimal(14, 2)
   estado         ZonaSurEstado        @default(PENDIENTE)
   nota           String?

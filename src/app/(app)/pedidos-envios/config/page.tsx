@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { FRASCOS, preciosDeConfig } from "@/lib/ofertas";
 import { buttonVariants } from "@/components/ui/button";
+import { CodigosDescuento } from "@/components/zona-sur/codigos-descuento";
 import { EnviosConfigForm } from "@/components/zona-sur/envios-config-form";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,10 @@ export const dynamic = "force-dynamic";
 export default async function EnviosConfigPage() {
   const config = await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
   const precios = preciosDeConfig(config);
+  const [codigos, usos] = await Promise.all([
+    prisma.codigoDescuento.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.zonaSurPedido.groupBy({ by: ["codigoDescuento"], where: { codigoDescuento: { not: null } }, _count: { _all: true } }),
+  ]);
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -44,6 +49,16 @@ export default async function EnviosConfigPage() {
           frascos,
           precio: String(precios[frascos].precio),
           tachado: String(precios[frascos].tachado ?? 0),
+        }))}
+      />
+      <CodigosDescuento
+        codigos={codigos.map((c) => ({
+          id: c.id,
+          codigo: c.codigo,
+          porcentaje: c.porcentaje,
+          activo: c.activo,
+          enPopup: c.enPopup,
+          pedidos: usos.find((u) => u.codigoDescuento === c.codigo)?._count._all ?? 0,
         }))}
       />
     </div>

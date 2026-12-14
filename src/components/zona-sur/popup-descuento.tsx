@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CUPON } from "@/lib/envios";
 
 const CLAVE = "gia_pop_v1";
 const ESPERA_MS = 6000;
@@ -14,7 +13,7 @@ function guardar(valor: object) {
 }
 
 /** El popup del 10%: aparece a los 6 segundos y, si se cierra, no vuelve por 7 días. */
-export function PopupDescuento() {
+export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcentaje: number }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suscripto = useRef(false);
   const [email, setEmail] = useState("");
@@ -76,8 +75,8 @@ export function PopupDescuento() {
       {paso === "form" ? (
         <div className="gia-pop__cuerpo">
           <p className="gia-pop__bajada">Bienvenida</p>
-          <h2>{CUPON.porcentaje}% de descuento</h2>
-          <p>Dejanos tu mail y te damos un {CUPON.porcentaje}% OFF para usar en tu próxima compra.</p>
+          <h2>{porcentaje}% de descuento</h2>
+          <p>Dejanos tu mail y te damos un {porcentaje}% OFF para usar en tu próxima compra.</p>
           <form onSubmit={enviar} noValidate>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@mail.com" autoComplete="email" aria-label="Tu email" />
             <button type="submit" className="gia-pop__boton" disabled={enviando}>
@@ -96,13 +95,13 @@ export function PopupDescuento() {
           <p className="gia-pop__bajada">¡Listo!</p>
           <h2>Tu código</h2>
           <p className="gia-pop__codigo">
-            <code>{CUPON.codigo}</code>
-            <button type="button" onClick={() => navigator.clipboard?.writeText(CUPON.codigo).then(() => setCopiado(true), () => {})}>
+            <code>{codigo}</code>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(codigo).then(() => setCopiado(true), () => {})}>
               {copiado ? "¡Copiado!" : "Copiar"}
             </button>
           </p>
           <a className="gia-pop__boton" href="#gia-productos" onClick={cerrar}>
-            Ir a comprar con mi {CUPON.porcentaje}%
+            Ir a comprar con mi {porcentaje}%
           </a>
           <p>Copiá el código y pegalo al pagar.</p>
           <button type="button" className="gia-pop__no" onClick={cerrar}>

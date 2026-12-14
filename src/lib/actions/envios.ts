@@ -4,9 +4,10 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { put } from "@vercel/blob";
 import { prisma } from "@/lib/db";
+import { porcentajeDeCodigo } from "@/lib/actions/codigos";
 import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
-import { conCupon, cpEnAmba, cuponValido, ENVIO_GRATIS_DESDE, lineasCpInvalidas } from "@/lib/envios";
+import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, normalizarCodigo } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
@@ -102,9 +103,10 @@ export async function crearPedidoEnvios(formData: FormData) {
   }
 
   const subtotal = itemsParaCrear.reduce((a, i) => a + i.subtotal, 0);
-  const cupon = String(campo("cupon")).trim();
-  if (cupon && !cuponValido(cupon)) return { error: "Ese código de descuento no existe. Corregilo o borralo." };
-  const descuento = cupon ? itemsParaCrear.reduce((a, i) => a + (i.precioUnitario - conCupon(i.precioUnitario)) * i.cantidad, 0) : 0;
+  const cupon = normalizarCodigo(String(campo("cupon")));
+  const porcentaje = cupon ? await porcentajeDeCodigo(cupon) : 0;
+  if (porcentaje === null) return { error: "Ese código de descuento no existe. Corregilo o borralo." };
+  const descuento = itemsParaCrear.reduce((a, i) => a + (i.precioUnitario - conDescuento(i.precioUnitario, porcentaje)) * i.cantidad, 0);
   const costoEnvio =
     subtotal >= ENVIO_GRATIS_DESDE
       ? 0
@@ -161,6 +163,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       metodoPago: tarjeta ? "TARJETA" : "TRANSFERENCIA",
       comprobanteUrl,
       descuento,
+      codigoDescuento: cupon || null,
       costoEnvio,
       envioAConfirmar: false,
       total,
@@ -177,7 +180,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       id: pedido.id,
       email: d.clienteEmail,
       // A Mercado Pago van los precios ya con el descuento, para que la suma dé el total.
-      items: cupon ? itemsParaCrear.map((i) => ({ ...i, precioUnitario: conCupon(i.precioUnitario) })) : itemsParaCrear,
+      items: itemsParaCrear.map((i) => ({ ...i, precioUnitario: conDescuento(i.precioUnitario, porcentaje) })),
       costoEnvio,
     });
     return { success: true, pagarEn };

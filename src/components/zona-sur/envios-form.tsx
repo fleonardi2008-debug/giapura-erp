@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { porcentajeDeCodigo } from "@/lib/actions/codigos";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
-import { CUPON, ENVIO_GRATIS_DESDE, NOMBRE_FORMA, conCupon, cpEnAmba, cuponValido, type FormaEnvio } from "@/lib/envios";
+import { ENVIO_GRATIS_DESDE, NOMBRE_FORMA, conDescuento, cpEnAmba, normalizarCodigo, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -58,6 +59,24 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   // Se recuerda para qué código postal se eligió: si lo cambian, hay que volver a elegir.
   const [sucursal, setSucursal] = useState<{ cp: string; s: Sucursal } | null>(null);
   const [cupon, setCupon] = useState("");
+  // Lo que contestó el servidor para el último código consultado.
+  const [consulta, setConsulta] = useState<{ codigo: string; porcentaje: number | null } | null>(null);
+  const codigo = normalizarCodigo(cupon);
+  const porcentaje = consulta?.codigo === codigo ? consulta.porcentaje : undefined;
+  useEffect(() => {
+    if (!codigo) return;
+    let vigente = true;
+    const id = setTimeout(async () => {
+      try {
+        const p = await porcentajeDeCodigo(codigo);
+        if (vigente) setConsulta({ codigo, porcentaje: p });
+      } catch {}
+    }, 400);
+    return () => {
+      vigente = false;
+      clearTimeout(id);
+    };
+  }, [codigo]);
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
   // Lo que está abierto encima de la página: la ficha de un pack, el carrito o el pedido (datos, envío y pago).
@@ -105,7 +124,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   };
   const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
   const envioGratis = subtotal >= ENVIO_GRATIS_DESDE;
-  const descuento = cuponValido(cupon) ? packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * (p.precio - conCupon(p.precio)), 0) : 0;
+  const descuento = porcentaje ? packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * (p.precio - conDescuento(p.precio, porcentaje)), 0) : 0;
   const cobrado = (precio: number) => (envioGratis ? 0 : precio);
   const elegida = opciones.find((o) => o.forma === formaVigente);
   const sucursalElegida = sucursal && sucursal.cp === datos.cp.trim() ? sucursal.s : null;
@@ -143,7 +162,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       datos.indicaciones.trim() ? `📝 Indicaciones: ${datos.indicaciones.trim()}` : null,
       formaVigente && formaVigente !== "FLEX" ? `🪪 DNI: ${datos.dni.trim()}` : null,
       "",
-      descuento > 0 ? `🏷️ Descuento ${CUPON.codigo}: -${plata(descuento)}` : null,
+      descuento > 0 ? `🏷️ Descuento ${codigo}: -${plata(descuento)}` : null,
       `🏦 Total pagado por transferencia: ${plata(total)}`,
       `📱 Teléfono: ${datos.clienteTelefono.trim()}`,
       `✉️ Mail: ${datos.clienteEmail.trim()}`,
@@ -372,9 +391,9 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
         <div className="space-y-2">
           <Label htmlFor="cupon">Código de descuento (opcional)</Label>
           <Input id="cupon" name="cupon" className={CAMPO} value={cupon} onChange={(e) => setCupon(e.target.value)} autoCapitalize="characters" autoComplete="off" maxLength={20} />
-          {cupon.trim() !== "" && (
+          {codigo !== "" && porcentaje !== undefined && (
             <p className="text-sm font-semibold" aria-live="polite">
-              {cuponValido(cupon) ? `${CUPON.porcentaje}% de descuento aplicado: −${moneyAR(descuento)}` : "Ese código no existe."}
+              {porcentaje ? `${porcentaje}% de descuento aplicado: −${moneyAR(descuento)}` : "Ese código no existe."}
             </p>
           )}
         </div>
