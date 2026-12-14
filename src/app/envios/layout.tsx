@@ -4,6 +4,7 @@ import "@fontsource/aileron/700.css";
 import "../zona-sur/zona-sur.css";
 import "./inicio.css";
 import "./packs.css";
+import "./extras.css";
 
 export const metadata: Metadata = {
   title: "Envíos | Giapura",

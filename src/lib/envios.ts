@@ -3,6 +3,18 @@ import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 /** Desde este monto en packs, el envío no se cobra (Flex y Andreani). */
 export const ENVIO_GRATIS_DESDE = 60000;
 
+/** Código de descuento del popup: 10% sobre los packs (no sobre el envío). */
+export const CUPON = { codigo: "GIA10", porcentaje: 10 };
+
+export function cuponValido(codigo: string): boolean {
+  return codigo.trim().toUpperCase() === CUPON.codigo;
+}
+
+/** Precio de un pack con el cupón aplicado (redondeado al peso). */
+export function conCupon(precio: number): number {
+  return precio - Math.round((precio * CUPON.porcentaje) / 100);
+}
+
 export type FormaEnvio = "FLEX" | "DOMICILIO" | "SUCURSAL";
 
 /** ¿El código postal entra en la zona de Flex? `rangos`: un número o un rango "1000-1499" por línea. */

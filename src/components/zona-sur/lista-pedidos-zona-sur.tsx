@@ -210,7 +210,7 @@ export async function ListaPedidosZonaSur({
                     )}
                     {Number(pedido.descuento) > 0 && (
                       <div className="text-xs text-muted-foreground">
-                        Incluye descuento por efectivo (−${Number(pedido.descuento).toLocaleString("es-AR")})
+                        Incluye descuento {pedido.canal === "ENVIOS" ? "por código" : "por efectivo"} (−${Number(pedido.descuento).toLocaleString("es-AR")})
                       </div>
                     )}
                     {pedido.pagaCon != null && (

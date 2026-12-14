@@ -6,7 +6,7 @@ import { put } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
-import { cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas } from "@/lib/envios";
+import { conCupon, cpEnAmba, cuponValido, ENVIO_GRATIS_DESDE, lineasCpInvalidas } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
@@ -102,6 +102,9 @@ export async function crearPedidoEnvios(formData: FormData) {
   }
 
   const subtotal = itemsParaCrear.reduce((a, i) => a + i.subtotal, 0);
+  const cupon = String(campo("cupon")).trim();
+  if (cupon && !cuponValido(cupon)) return { error: "Ese código de descuento no existe. Corregilo o borralo." };
+  const descuento = cupon ? itemsParaCrear.reduce((a, i) => a + (i.precioUnitario - conCupon(i.precioUnitario)) * i.cantidad, 0) : 0;
   const costoEnvio =
     subtotal >= ENVIO_GRATIS_DESDE
       ? 0
@@ -112,7 +115,7 @@ export async function crearPedidoEnvios(formData: FormData) {
               ? config.enviosDomicilioPrecio
               : config.enviosSucursalPrecio
         );
-  const total = subtotal + costoEnvio;
+  const total = subtotal - descuento + costoEnvio;
 
   let comprobanteUrl: string | null = null;
   if (!tarjeta && comprobante instanceof File) {
@@ -157,7 +160,7 @@ export async function crearPedidoEnvios(formData: FormData) {
       envioProvincia: d.provincia || null,
       metodoPago: tarjeta ? "TARJETA" : "TRANSFERENCIA",
       comprobanteUrl,
-      descuento: 0,
+      descuento,
       costoEnvio,
       envioAConfirmar: false,
       total,
@@ -173,7 +176,8 @@ export async function crearPedidoEnvios(formData: FormData) {
     const pagarEn = await crearCobro({
       id: pedido.id,
       email: d.clienteEmail,
-      items: itemsParaCrear,
+      // A Mercado Pago van los precios ya con el descuento, para que la suma dé el total.
+      items: cupon ? itemsParaCrear.map((i) => ({ ...i, precioUnitario: conCupon(i.precioUnitario) })) : itemsParaCrear,
       costoEnvio,
     });
     return { success: true, pagarEn };

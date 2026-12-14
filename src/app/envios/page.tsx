@@ -3,6 +3,9 @@ import { preciosDeConfig, variantes } from "@/lib/ofertas";
 import { mercadoPagoActivo } from "@/lib/mercadopago";
 import { EnviosPedidoForm } from "@/components/zona-sur/envios-form";
 import { ScriptOriginal, SeccionOriginal } from "@/components/zona-sur/seccion-original";
+import { EncabezadoTienda } from "@/components/zona-sur/encabezado-tienda";
+import { PieTienda } from "@/components/zona-sur/pie-tienda";
+import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +17,7 @@ export default async function EnviosPage() {
 
   return (
     <div className="gia-zona-sur">
-      <p className="bg-[#240d08] px-4 py-2 text-center text-xs font-bold text-[#f5eedf] sm:text-sm">
-        🥜 Sin azúcar añadida · Sin aceites añadidos · Producción fresca · Envío gratis desde $60.000 📦
-      </p>
+      <EncabezadoTienda />
       <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
         config={{
@@ -37,6 +38,8 @@ export default async function EnviosPage() {
         packs={packs}
       />
       <SeccionOriginal html={HTML_SECCIONES} />
+      <PieTienda whatsapp={config.whatsappContacto} />
+      <PopupDescuento />
       <ScriptOriginal />
     </div>
   );

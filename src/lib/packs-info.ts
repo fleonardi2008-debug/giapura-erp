@@ -3,7 +3,7 @@ import type { Frascos } from "./ofertas";
 
 const INGREDIENTES_MANI = "Maní tostado (100%).";
 // Como figura en la etiqueta actual del frasco con cacao.
-const INGREDIENTES_CACAO = "Maní tostado, chocolate amargo, cacao, sal.";
+const INGREDIENTES_CACAO = "(84%) Maní, (16%) Chocolate 70% cacao, (0,28%) Café, (0,05%) Sal.";
 export const AVISO_CACAO = "La pasta con cacao contiene cafeína. Evitar en niños/as.";
 
 export const INFO_OFERTA: Record<Frascos, { titulo: string; flecha: string; descripcion: string; destacada?: boolean }> = {

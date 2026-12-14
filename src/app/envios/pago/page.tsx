@@ -55,6 +55,7 @@ export default async function PagoPage({ searchParams }: { searchParams: Promise
         pedido.envioIndicaciones ? `📝 Indicaciones: ${pedido.envioIndicaciones}` : null,
         pedido.clienteDni ? `🪪 DNI: ${pedido.clienteDni}` : null,
         "",
+        Number(pedido.descuento) > 0 ? `🏷️ Descuento: -${plata(Number(pedido.descuento))}` : null,
         `💳 Pagado por Mercado Pago: ${plata(Number(pedido.total))}`,
         `📱 Teléfono: ${pedido.clienteTelefono}`,
         `✉️ Mail: ${pedido.clienteEmail}`,

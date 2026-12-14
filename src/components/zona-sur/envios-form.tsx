@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { crearPedidoEnvios } from "@/lib/actions/envios";
 import { achicarImagen } from "@/lib/achicar-imagen";
-import { ENVIO_GRATIS_DESDE, NOMBRE_FORMA, cpEnAmba, type FormaEnvio } from "@/lib/envios";
+import { CUPON, ENVIO_GRATIS_DESDE, NOMBRE_FORMA, conCupon, cpEnAmba, cuponValido, type FormaEnvio } from "@/lib/envios";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cn } from "@/lib/utils";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -57,6 +57,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   const [forma, setForma] = useState<FormaEnvio | "">("");
   // Se recuerda para qué código postal se eligió: si lo cambian, hay que volver a elegir.
   const [sucursal, setSucursal] = useState<{ cp: string; s: Sucursal } | null>(null);
+  const [cupon, setCupon] = useState("");
   const [pending, startTransition] = useTransition();
   const [enviado, setEnviado] = useState(false);
   // Lo que está abierto encima de la página: la ficha de un pack, el carrito o el pedido (datos, envío y pago).
@@ -104,12 +105,13 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
   };
   const subtotal = packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * p.precio, 0);
   const envioGratis = subtotal >= ENVIO_GRATIS_DESDE;
+  const descuento = cuponValido(cupon) ? packs.reduce((a, p) => a + (cantidades[p.id] ?? 0) * (p.precio - conCupon(p.precio)), 0) : 0;
   const cobrado = (precio: number) => (envioGratis ? 0 : precio);
   const elegida = opciones.find((o) => o.forma === formaVigente);
   const sucursalElegida = sucursal && sucursal.cp === datos.cp.trim() ? sucursal.s : null;
 
   const unidades = Object.values(cantidades).reduce((a, c) => a + c, 0);
-  const total = subtotal + (elegida && subtotal > 0 ? cobrado(elegida.precio) : 0);
+  const total = subtotal - descuento + (elegida && subtotal > 0 ? cobrado(elegida.precio) : 0);
 
   function cambiar(id: string, delta: number) {
     setCantidades((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + delta) }));
@@ -141,6 +143,7 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
       datos.indicaciones.trim() ? `📝 Indicaciones: ${datos.indicaciones.trim()}` : null,
       formaVigente && formaVigente !== "FLEX" ? `🪪 DNI: ${datos.dni.trim()}` : null,
       "",
+      descuento > 0 ? `🏷️ Descuento ${CUPON.codigo}: -${plata(descuento)}` : null,
       `🏦 Total pagado por transferencia: ${plata(total)}`,
       `📱 Teléfono: ${datos.clienteTelefono.trim()}`,
       `✉️ Mail: ${datos.clienteEmail.trim()}`,
@@ -366,6 +369,15 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
 
       <Revelar className="space-y-4">
         <Paso n={4} titulo={conTarjeta ? "Pago" : "Pago por transferencia"} />
+        <div className="space-y-2">
+          <Label htmlFor="cupon">Código de descuento (opcional)</Label>
+          <Input id="cupon" name="cupon" className={CAMPO} value={cupon} onChange={(e) => setCupon(e.target.value)} autoCapitalize="characters" autoComplete="off" maxLength={20} />
+          {cupon.trim() !== "" && (
+            <p className="text-sm font-semibold" aria-live="polite">
+              {cuponValido(cupon) ? `${CUPON.porcentaje}% de descuento aplicado: −${moneyAR(descuento)}` : "Ese código no existe."}
+            </p>
+          )}
+        </div>
         {conTarjeta && (
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm">
             <p className="font-medium">Pagás con Mercado Pago</p>
