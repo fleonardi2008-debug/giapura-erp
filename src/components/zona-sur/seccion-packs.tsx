@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { porcentajeOff } from "@/lib/impa";
 import { FRASCOS, idPorDefecto, type Frascos } from "@/lib/ofertas";
 import { INFO_OFERTA } from "@/lib/packs-info";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,11 @@ export function SeccionPacks({
                       <FotoPack pack={p} />
                     </button>
                     <span className="gia-pack__badge">{frascos} frascos</span>
+                    {porcentajeOff(p.tachado, p.precio) && (
+                      <span className="pointer-events-none absolute top-2 right-2 rounded-xl bg-[var(--accent)] px-2.5 py-1 text-base font-bold text-[var(--accent-foreground)] shadow-md">
+                        {porcentajeOff(p.tachado, p.precio)}% OFF
+                      </span>
+                    )}
                   </div>
                   <h3 className="gia-pack__titulo">
                     <button type="button" className="cursor-pointer" onClick={() => onVer(p.id)}>
