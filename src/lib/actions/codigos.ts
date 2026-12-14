@@ -30,7 +30,7 @@ export async function crearCodigo(formData: FormData) {
   if (!/^[A-Z0-9_-]{3,30}$/.test(codigo)) return { error: "El código lleva de 3 a 30 letras o números, sin acentos." };
   if (!Number.isInteger(porcentaje) || porcentaje < 1 || porcentaje > 90) return { error: "El descuento va de 1 a 90 %." };
   if (await prisma.codigoDescuento.findUnique({ where: { codigo } })) return { error: "Ese código ya existe." };
-  await prisma.codigoDescuento.create({ data: { codigo, porcentaje } });
+  await prisma.codigoDescuento.create({ data: { codigo, porcentaje, unUsoPorPersona: formData.get("unUsoPorPersona") === "on" } });
   refrescar();
   return { success: true };
 }

@@ -601,6 +601,7 @@ model CodigoDescuento {
   porcentaje Int
   activo     Boolean  @default(true)
   enPopup    Boolean  @default(false) // el que ofrece el popup de la página (uno solo)
+  unUsoPorPersona Boolean @default(false) // cada cliente (mail, teléfono o DNI) lo puede usar una sola vez
   createdAt  DateTime @default(now())
 }
 

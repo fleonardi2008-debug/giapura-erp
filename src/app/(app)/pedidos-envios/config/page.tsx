@@ -61,6 +61,7 @@ export default async function EnviosConfigPage() {
           porcentaje: c.porcentaje,
           activo: c.activo,
           enPopup: c.enPopup,
+          unUsoPorPersona: c.unUsoPorPersona,
           pedidos: usos.find((u) => u.codigoDescuento === c.codigo)?._count._all ?? 0,
         }))}
       />

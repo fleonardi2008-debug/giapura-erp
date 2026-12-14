@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { activarCodigo, borrarCodigo, crearCodigo, elegirCodigoDelPopup } from "@/lib/actions/codigos";
 
-type Codigo = { id: string; codigo: string; porcentaje: number; activo: boolean; enPopup: boolean; pedidos: number };
+type Codigo = { id: string; codigo: string; porcentaje: number; activo: boolean; enPopup: boolean; unUsoPorPersona: boolean; pedidos: number };
 
 export function CodigosDescuento({ codigos }: { codigos: Codigo[] }) {
   const [pending, startTransition] = useTransition();
@@ -40,7 +40,7 @@ export function CodigosDescuento({ codigos }: { codigos: Codigo[] }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          El descuento se aplica sobre los packs, no sobre el envío. No tienen límite de usos: pausalo cuando quieras que deje de andar.
+          El descuento se aplica sobre los packs, no sobre el envío. Cada código se puede usar sin límite, salvo que tildes "un solo uso por persona" al crearlo (se reconoce por mail, teléfono o DNI). Pausalo cuando quieras que deje de andar.
         </p>
         <form
           ref={form}
@@ -58,6 +58,10 @@ export function CodigosDescuento({ codigos }: { codigos: Codigo[] }) {
             <Label htmlFor="porcentaje">Descuento %</Label>
             <Input id="porcentaje" name="porcentaje" type="number" min={1} max={90} className="w-28" required />
           </div>
+          <label className="flex h-9 items-center gap-2 text-sm">
+            <input type="checkbox" name="unUsoPorPersona" className="size-4" />
+            Un solo uso por persona
+          </label>
           <Button type="submit" disabled={pending}>
             Agregar
           </Button>
@@ -72,6 +76,7 @@ export function CodigosDescuento({ codigos }: { codigos: Codigo[] }) {
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {c.activo ? "Activo" : "Pausado"} · {c.pedidos} {c.pedidos === 1 ? "pedido" : "pedidos"}
+                  {c.unUsoPorPersona && " · Un solo uso por persona"}
                   {c.enPopup && " · Es el del popup"}
                 </p>
               </div>

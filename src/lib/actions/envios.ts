@@ -8,7 +8,7 @@ import { prisma } from "@/lib/db";
 import { porcentajeDeCodigo } from "@/lib/actions/codigos";
 import { getSession } from "@/lib/session";
 import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
-import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, normalizarCodigo } from "@/lib/envios";
+import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, mismaPersona, normalizarCodigo } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import { avisarCompraAMeta, datosParaMeta } from "@/lib/meta";
 import sucursales from "@/lib/sucursales-andreani.json";
@@ -108,6 +108,17 @@ export async function crearPedidoEnvios(formData: FormData) {
   const cupon = normalizarCodigo(String(campo("cupon")));
   const porcentaje = cupon ? await porcentajeDeCodigo(cupon) : 0;
   if (porcentaje === null) return { error: "Ese código de descuento no existe. Corregilo o borralo." };
+  if (cupon && (await prisma.codigoDescuento.findUnique({ where: { codigo: cupon } }))?.unUsoPorPersona) {
+    // Cuentan las compras hechas: las de Mercado Pago que quedaron sin pagar y las canceladas no gastan el código.
+    const usos = await prisma.zonaSurPedido.findMany({
+      where: { codigoDescuento: cupon, estado: { not: "CANCELADO" }, OR: [{ pagadoAt: { not: null } }, { metodoPago: { not: "TARJETA" } }] },
+      select: { clienteEmail: true, clienteTelefono: true, clienteDni: true },
+    });
+    const comprador = { clienteEmail: d.clienteEmail, clienteTelefono: d.clienteTelefono, clienteDni: flex ? null : dni };
+    if (usos.some((u) => mismaPersona(u, comprador))) {
+      return { error: `El código ${cupon} es de un solo uso y ya lo usaste. Sacalo con la ✕ para seguir.` };
+    }
+  }
   const descuento = itemsParaCrear.reduce((a, i) => a + (i.precioUnitario - conDescuento(i.precioUnitario, porcentaje)) * i.cantidad, 0);
   const costoEnvio =
     subtotal >= ENVIO_GRATIS_DESDE

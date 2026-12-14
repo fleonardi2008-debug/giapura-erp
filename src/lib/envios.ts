@@ -40,3 +40,27 @@ export const NOMBRE_FORMA: Record<FormaEnvio, string> = {
   DOMICILIO: "Andreani a domicilio con envío protegido",
   SUCURSAL: "Andreani a sucursal con envío protegido",
 };
+
+type Persona = { clienteEmail: string; clienteTelefono: string; clienteDni: string | null };
+
+/** El mail sin mayúsculas ni el "+algo"; en Gmail tampoco cuentan los puntos (llegan a la misma casilla). */
+function mailDePersona(mail: string): string {
+  const [usuario, dominio = ""] = mail.trim().toLowerCase().split("@");
+  const base = usuario.split("+")[0];
+  const gmail = dominio === "gmail.com" || dominio === "googlemail.com";
+  return gmail ? `${base.replace(/\./g, "")}@gmail.com` : `${base}@${dominio}`;
+}
+
+/**
+ * ¿Son la misma persona? Alcanza con que coincida el mail, el DNI o el teléfono. Del teléfono se miran los
+ * últimos 8 números, así da igual si lo escribió con +54 9, con 11 o con 15.
+ */
+export function mismaPersona(a: Persona, b: Persona): boolean {
+  const tel = (t: string) => t.replace(/\D/g, "").slice(-8);
+  const dni = (d: string | null) => d?.replace(/\D/g, "") ?? "";
+  return (
+    mailDePersona(a.clienteEmail) === mailDePersona(b.clienteEmail) ||
+    (tel(a.clienteTelefono).length === 8 && tel(a.clienteTelefono) === tel(b.clienteTelefono)) ||
+    (dni(a.clienteDni).length >= 7 && dni(a.clienteDni) === dni(b.clienteDni))
+  );
+}
