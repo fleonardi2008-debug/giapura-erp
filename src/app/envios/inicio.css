@@ -116,7 +116,7 @@
   .gia-pagina .gia-hero__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.28) contrast(1.06) saturate(1.12); }
   .gia-pagina .gia-hero__velo { position: absolute; inset: 0; background: rgba(36,13,8,.28); pointer-events: none; }
   .gia-pagina .gia-hero__centro { position: relative; z-index: 2; display: flex; flex: 1 1 0%; flex-direction: column; align-items: center; justify-content: center; padding: 0 1.5rem 15rem; }
-  .gia-pagina .gia-hero__logo { height: 86px; width: auto; filter: drop-shadow(0 6px 20px rgba(0,0,0,.45)); }
+  .gia-pagina .gia-hero__logo { height: 94px; width: auto; filter: drop-shadow(0 6px 20px rgba(0,0,0,.45)); }
   .gia-pagina .gia-hero__titulo { font-family: var(--gia-display); margin: .25rem 0 0; max-width: 220px; font-size: 1.875rem; font-weight: 600; line-height: 1.15; color: var(--gia-paper); filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
   .gia-pagina .gia-hero__cta { margin-top: 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
   /* En movil la foto de la seccion siguiente se solapa y hace la transicion,
@@ -129,7 +129,7 @@
   @media (max-height: 600px) { .gia-pagina .gia-hero__dibujo { display: none; } }
   @media (min-width: 640px) {
     .gia-pagina .gia-hero__centro { justify-content: center; padding-top: 1rem; padding-bottom: 7rem; }
-    .gia-pagina .gia-hero__logo { height: 10rem; }
+    .gia-pagina .gia-hero__logo { height: 10.92rem; }
     .gia-pagina .gia-hero__titulo { margin-top: .375rem; max-width: 42rem; font-size: 3.75rem; }
     .gia-pagina .gia-hero__cta { margin-top: 1.25rem; }
     .gia-pagina .gia-hero__fundido { height: 6rem; }
@@ -336,9 +336,10 @@
   .gia-pagina .gia-whatsapp:hover { transform: scale(1.1); }
   .gia-pagina .gia-whatsapp svg { width: 28px; height: 28px; fill: #fff; }
 
-/* Logo navideño: las luces van en un dibujo aparte encima del logo, que titila solo. */
-.gia-pagina .gia-navidad { display: inline-block; position: relative; aspect-ratio: 582 / 181; }
+/* Logo navideño: la imagen con los focos apagados y dos capas que encienden la mitad cada una, alternadas. */
+.gia-pagina .gia-navidad { display: inline-block; position: relative; aspect-ratio: 1300 / 395; max-width: none; }
 .gia-pagina .gia-navidad img { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* canto oscuro para que las letras tengan volumen */
-.gia-pagina .gia-navidad img:first-child { filter: drop-shadow(1px 1px 0 #7a3d10) drop-shadow(1px 2px 0 #5a2a08); }
-.gia-pagina .gia-navidad .gia-luces { inset: auto; left: -6.873%; top: -5.525%; width: 113.746%; height: 112.707%; max-width: none; pointer-events: none; }
+.gia-pagina .gia-navidad .gia-luz { animation: gia-titilar 1.4s ease-in-out infinite; }
+.gia-pagina .gia-navidad .gia-luz--2 { animation-delay: -.7s; }
+@keyframes gia-titilar { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gia-pagina .gia-navidad .gia-luz { animation: none; } }
