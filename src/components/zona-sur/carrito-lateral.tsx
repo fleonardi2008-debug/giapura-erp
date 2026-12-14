@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ENVIOS, GARANTIA } from "@/lib/packs-info";
+import { idPorDefecto } from "@/lib/ofertas";
+import { ENVIOS, GARANTIA, INFO_OFERTA } from "@/lib/packs-info";
 import { FotoPack } from "./foto-pack";
 import type { Pack } from "./pack";
 import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
@@ -71,17 +72,16 @@ export function CarritoLateral({
             ))}
           </ul>
 
-          {packs.length > 1 && (
-            <div>
+          <div>
               <p className="mb-2 font-semibold">Suma otro pack</p>
               <div className="flex snap-x gap-3 overflow-x-auto pb-2">
-                {packs.map((p) => (
+                {packs.filter((p) => p.id === idPorDefecto(p.frascos)).map((p) => (
                   <div key={p.id} className="flex w-64 shrink-0 snap-start items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-2">
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                       <FotoPack pack={p} />
                     </div>
                     <div className="min-w-0 flex-1 text-sm">
-                      <p className="line-clamp-2 font-medium">{p.nombre}</p>
+                      <p className="line-clamp-2 font-medium">{INFO_OFERTA[p.frascos].titulo}</p>
                       <p>{moneyAR(p.precio)}</p>
                     </div>
                     <Button type="button" className="h-10 w-10 shrink-0 rounded-full text-lg" aria-label={`Sumar ${p.nombre}`} onClick={() => onCambiar(p.id, 1)}>
@@ -91,7 +91,6 @@ export function CarritoLateral({
                 ))}
               </div>
             </div>
-          )}
 
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-3 text-sm font-semibold">

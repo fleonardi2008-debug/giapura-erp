@@ -15,6 +15,7 @@ import { CarritoLateral } from "./carrito-lateral";
 import { FichaPack } from "./ficha-pack";
 import type { Pack } from "./pack";
 import { SeccionPacks } from "./seccion-packs";
+import { idPorDefecto } from "@/lib/ofertas";
 import { SelectorSucursal } from "./selector-sucursal";
 import { BOTON_CANTIDAD, CAMPO, Paso, Revelar, TarjetaOpcion, moneyAR } from "./pedido-form";
 
@@ -252,9 +253,9 @@ export function EnviosPedidoForm({ config, packs }: { config: Config; packs: Pac
 
       {packAbierto && (
         <FichaPack
-          key={packAbierto.id}
+          key={packAbierto.frascos}
           pack={packAbierto}
-          otros={packs.filter((p) => p.id !== packAbierto.id)}
+          otros={packs.filter((p) => p.frascos !== packAbierto.frascos && p.id === idPorDefecto(p.frascos))}
           whatsapp={config.whatsappContacto}
           onAgregar={agregar}
           onVer={(id) => setVista({ tipo: "pack", id })}

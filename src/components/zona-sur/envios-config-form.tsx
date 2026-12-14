@@ -20,9 +20,9 @@ type Config = {
   andreaniPlazo: string;
   cpAmba: string;
 };
-type Pack = { id: string; nombre: string; precio: string; tachado: string };
+type Oferta = { frascos: number; precio: string; tachado: string };
 
-export function EnviosConfigForm({ config, packs }: { config: Config; packs: Pack[] }) {
+export function EnviosConfigForm({ config, ofertas }: { config: Config; ofertas: Oferta[] }) {
   const [pending, startTransition] = useTransition();
 
   function guardar(formData: FormData) {
@@ -48,15 +48,14 @@ export function EnviosConfigForm({ config, packs }: { config: Config; packs: Pac
     <form action={guardar} className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Precios de los packs</CardTitle>
+          <CardTitle>Precios de las ofertas</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground">Dejá el precio vacío para que el pack no aparezca en la página.</p>
-          {packs.map((p) => (
-            <div key={p.id} className="grid items-end gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_9rem_9rem]">
-              <div className="text-sm font-medium">{p.nombre}</div>
-              {campo(`precio_${p.id}`, "Precio de venta", p.precio)}
-              {campo(`tachado_${p.id}`, "Precio tachado", p.tachado)}
+          {ofertas.map((o) => (
+            <div key={o.frascos} className="grid items-end gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_9rem_9rem]">
+              <div className="text-sm font-medium">Llevate {o.frascos}</div>
+              {campo(`enviosOferta${o.frascos}Precio`, "Precio de venta", o.precio)}
+              {campo(`enviosOferta${o.frascos}Tachado`, "Precio tachado (0 = sin)", o.tachado)}
             </div>
           ))}
         </CardContent>

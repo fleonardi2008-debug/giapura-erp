@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { INFO_PACK, tipoDePack } from "@/lib/packs-info";
+import { FRASCOS, idPorDefecto, type Frascos } from "@/lib/ofertas";
+import { INFO_OFERTA } from "@/lib/packs-info";
 import { cn } from "@/lib/utils";
 import { FotoPack } from "./foto-pack";
 import type { Pack } from "./pack";
+import { SelectorCacao } from "./selector-cacao";
 import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
 
 function Flecha({ nota }: { nota: string }) {
@@ -46,6 +48,8 @@ export function SeccionPacks({
 }) {
   const fila = useRef<HTMLDivElement>(null);
   const [punto, setPunto] = useState(0);
+  // La combinación de sabores elegida en cada tarjeta.
+  const [elegidas, setElegidas] = useState<Record<Frascos, string>>({ 2: idPorDefecto(2), 4: idPorDefecto(4), 6: idPorDefecto(6) });
 
   // En el celular es un carrusel: el punto marcado sigue a la tarjeta que está al frente.
   useEffect(() => {
@@ -70,33 +74,34 @@ export function SeccionPacks({
         <div className="gia-wrap gia-wrap--lg text-center">
           <p className="gia-comprar__eyebrow">Elegí tu pack</p>
           <h2>
-            Dos frascos, <span className="gia-grad">tu combinación</span>.
+            Llevá más, <span className="gia-grad">pagá menos</span>.
           </h2>
           <p className="gia-productos__sub">Envíos a todo el país con Andreani, y Flex en CABA y AMBA.</p>
 
-          {packs.length === 0 && <p className="mt-6 text-sm">Todavía no hay packs cargados.</p>}
           <div ref={fila} className="gia-productos__grid">
-            {packs.map((p) => {
+            {FRASCOS.map((frascos) => {
+              const p = packs.find((v) => v.id === elegidas[frascos])!;
               const cantidad = cantidades[p.id] ?? 0;
-              const { flecha, cartel } = INFO_PACK[tipoDePack(p.nombre)];
+              const { titulo, flecha, destacada } = INFO_OFERTA[frascos];
               return (
-                <div key={p.id} className={cn("gia-pack", cartel && "gia-pack--destacada")}>
+                <div key={frascos} className={cn("gia-pack", destacada && "gia-pack--destacada")}>
                   <Flecha nota={flecha} />
                   <div className="gia-pack__foto">
                     <button type="button" className="block h-full w-full cursor-pointer" onClick={() => onVer(p.id)} aria-label={`Ver ${p.nombre}`}>
                       <FotoPack pack={p} />
                     </button>
-                    {cartel && <span className="gia-pack__badge">{cartel}</span>}
+                    <span className="gia-pack__badge">{frascos} frascos</span>
                   </div>
                   <h3 className="gia-pack__titulo">
                     <button type="button" className="cursor-pointer" onClick={() => onVer(p.id)}>
-                      {p.nombre}
+                      {titulo}
                     </button>
                   </h3>
                   <p className="gia-pack__precio">
                     <strong>{moneyAR(p.precio)}</strong>
                     {p.tachado && p.tachado > p.precio && <s>{moneyAR(p.tachado)}</s>}
                   </p>
+                  <SelectorCacao frascos={frascos} cacao={p.cacao} onElegir={(id) => setElegidas((e) => ({ ...e, [frascos]: id }))} />
                   <div className="relative z-[2] mt-auto pt-1">
                     {cantidad === 0 ? (
                       <button type="button" className="gia-boton gia-boton--solid" onClick={() => onAgregar(p.id, 1)}>
@@ -123,13 +128,11 @@ export function SeccionPacks({
               );
             })}
           </div>
-          {packs.length > 1 && (
-            <div className="gia-productos__puntos" aria-hidden="true">
-              {packs.map((p, i) => (
-                <span key={p.id} className={cn(i === punto && "gia-on")} />
-              ))}
-            </div>
-          )}
+          <div className="gia-productos__puntos" aria-hidden="true">
+            {FRASCOS.map((f, i) => (
+              <span key={f} className={cn(i === punto && "gia-on")} />
+            ))}
+          </div>
         </div>
       </section>
     </div>

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { preciosDeConfig, variantes } from "@/lib/ofertas";
 import { mercadoPagoActivo } from "@/lib/mercadopago";
 import { EnviosPedidoForm } from "@/components/zona-sur/envios-form";
 import { ScriptOriginal, SeccionOriginal } from "@/components/zona-sur/seccion-original";
@@ -8,16 +9,14 @@ export const dynamic = "force-dynamic";
 
 /** Página de envíos: solo packs, por Flex (CABA y AMBA) o Andreani, con pago por transferencia. */
 export default async function EnviosPage() {
-  const [config, packs] = await Promise.all([
+  const [config, fotos] = await Promise.all([
     prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} }),
     prisma.sku.findMany({
-      where: { activo: true, nivel: "PACK", precioEnvios: { not: null } },
-      orderBy: { precioEnvios: "asc" },
+      // Solo para la foto: las ofertas muestran la del pack mixto.
+      where: { activo: true, nivel: "PACK", imagenUrl: { not: null } },
       select: {
         id: true,
         nombre: true,
-        precioEnvios: true,
-        precioEnviosTachado: true,
         imagenUrl: true,
         imagenPosX: true,
         imagenPosY: true,
@@ -25,6 +24,14 @@ export default async function EnviosPage() {
       },
     }),
   ]);
+  const foto =
+    fotos.find((f) => /100%.*cacao|mixto/i.test(f.nombre)) ?? fotos.find((f) => /cacao/i.test(f.nombre)) ?? fotos[0];
+  const packs = variantes(preciosDeConfig(config)).map((v) => ({
+    ...v,
+    imagenUrl: foto?.imagenUrl ?? null,
+    imagenPosicion: foto ? `${foto.imagenPosX}% ${foto.imagenPosY}%` : "50% 50%",
+    imagenZoom: foto ? foto.imagenZoom / 100 : 1,
+  }));
 
   return (
     <div className="gia-zona-sur">
@@ -48,15 +55,7 @@ export default async function EnviosPage() {
           whatsappContacto: config.whatsappContacto,
           tarjetaActiva: mercadoPagoActivo(),
         }}
-        packs={packs.map((p) => ({
-          id: p.id,
-          nombre: p.nombre,
-          precio: Number(p.precioEnvios),
-          tachado: p.precioEnviosTachado ? Number(p.precioEnviosTachado) : null,
-          imagenUrl: p.imagenUrl,
-          imagenPosicion: `${p.imagenPosX}% ${p.imagenPosY}%`,
-          imagenZoom: p.imagenZoom / 100,
-        }))}
+        packs={packs}
       />
       <SeccionOriginal html={HTML_SECCIONES} />
       <ScriptOriginal />

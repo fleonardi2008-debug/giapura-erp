@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { porcentajeOff } from "@/lib/impa";
-import { ALERGENOS, CONSERVACION, ENVIOS, GARANTIA, INFO_PACK, SIN_AGREGADOS, tipoDePack } from "@/lib/packs-info";
+import { ALERGENOS, CONSERVACION, ENVIOS, GARANTIA, INFO_OFERTA, SIN_AGREGADOS, contenido, ingredientes } from "@/lib/packs-info";
 import { FotoPack } from "./foto-pack";
 import type { Pack } from "./pack";
+import { SelectorCacao } from "./selector-cacao";
 import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
 
 // Capturas de clientes (las mismas de la portada; quedaron afuera la 44, la 65 y la 67).
@@ -41,7 +42,7 @@ export function FichaPack({
   onCerrar: () => void;
 }) {
   const [cantidad, setCantidad] = useState(1);
-  const info = INFO_PACK[tipoDePack(pack.nombre)];
+  const info = INFO_OFERTA[pack.frascos];
   const off = porcentajeOff(pack.tachado, pack.precio);
   const numero = whatsapp.replace(/\D/g, "");
 
@@ -65,11 +66,12 @@ export function FichaPack({
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-3xl leading-tight">{pack.nombre}</h2>
+            <h2 className="text-3xl leading-tight">{info.titulo}</h2>
             <p className="flex items-baseline gap-3">
               <span className="text-2xl font-semibold">{moneyAR(pack.precio)}</span>
               {pack.tachado && pack.tachado > pack.precio && <s className="text-[var(--muted-foreground)]">{moneyAR(pack.tachado)}</s>}
             </p>
+            <SelectorCacao frascos={pack.frascos} cacao={pack.cacao} onElegir={onVer} />
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" className={BOTON_CANTIDAD} disabled={cantidad === 1} aria-label="Uno menos" onClick={() => setCantidad(cantidad - 1)}>
@@ -88,13 +90,13 @@ export function FichaPack({
 
             <div className="border-t border-[var(--border)]">
               <Desplegable titulo="Qué contiene">
-                {info.contiene.map((t) => (
+                {contenido(pack.frascos, pack.cacao).map((t) => (
                   <p key={t}>{t}</p>
                 ))}
                 <p>{SIN_AGREGADOS}</p>
               </Desplegable>
               <Desplegable titulo="Ingredientes">
-                {info.ingredientes.map((t) => (
+                {ingredientes(pack.frascos, pack.cacao).map((t) => (
                   <p key={t}>{t}</p>
                 ))}
               </Desplegable>
@@ -130,7 +132,7 @@ export function FichaPack({
                   <button type="button" className="aspect-square overflow-hidden rounded-2xl" onClick={() => onVer(p.id)} aria-label={`Ver ${p.nombre}`}>
                     <FotoPack pack={p} />
                   </button>
-                  <h3 className="gia-pack-nombre text-base leading-tight">{p.nombre}</h3>
+                  <h3 className="gia-pack-nombre text-base leading-tight">{INFO_OFERTA[p.frascos].titulo}</h3>
                   <p>
                     <span className="font-semibold">{moneyAR(p.precio)}</span>{" "}
                     {p.tachado && p.tachado > p.precio && <s className="text-sm text-[var(--muted-foreground)]">{moneyAR(p.tachado)}</s>}

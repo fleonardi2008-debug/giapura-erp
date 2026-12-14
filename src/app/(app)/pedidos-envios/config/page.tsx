@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { FRASCOS, preciosDeConfig } from "@/lib/ofertas";
 import { buttonVariants } from "@/components/ui/button";
 import { EnviosConfigForm } from "@/components/zona-sur/envios-config-form";
 import { cn } from "@/lib/utils";
@@ -7,14 +8,8 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function EnviosConfigPage() {
-  const [config, packs] = await Promise.all([
-    prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} }),
-    prisma.sku.findMany({
-      where: { activo: true, nivel: "PACK" },
-      orderBy: { nombre: "asc" },
-      select: { id: true, nombre: true, precioEnvios: true, precioEnviosTachado: true },
-    }),
-  ]);
+  const config = await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
+  const precios = preciosDeConfig(config);
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -45,11 +40,10 @@ export default async function EnviosConfigPage() {
           andreaniPlazo: config.enviosAndreaniPlazo,
           cpAmba: config.enviosCpAmba,
         }}
-        packs={packs.map((p) => ({
-          id: p.id,
-          nombre: p.nombre,
-          precio: p.precioEnvios ? String(Number(p.precioEnvios)) : "",
-          tachado: p.precioEnviosTachado ? String(Number(p.precioEnviosTachado)) : "",
+        ofertas={FRASCOS.map((frascos) => ({
+          frascos,
+          precio: String(precios[frascos].precio),
+          tachado: String(precios[frascos].tachado ?? 0),
         }))}
       />
     </div>

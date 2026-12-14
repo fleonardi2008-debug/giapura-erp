@@ -9,6 +9,7 @@ import { numeroDeCodigoPostal } from "@/lib/zona-sur-andreani";
 import { cpEnAmba, lineasCpInvalidas } from "@/lib/envios";
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import sucursales from "@/lib/sucursales-andreani.json";
+import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
 
 const itemsSchema = z
@@ -84,23 +85,19 @@ export async function crearPedidoEnvios(formData: FormData) {
     return { error: "Falta subir el comprobante de la transferencia" };
   }
 
-  // Precios siempre del servidor; solo packs.
-  const skus = await prisma.sku.findMany({
-    where: { id: { in: items.map((i) => i.skuId) }, activo: true, nivel: "PACK", precioEnvios: { not: null } },
-  });
+  // Precios siempre del servidor; solo las ofertas de la página.
+  const disponibles = variantes(preciosDeConfig(config));
   const itemsParaCrear = [];
   for (const item of items) {
-    const sku = skus.find((s) => s.id === item.skuId);
-    if (!sku || !sku.precioEnvios) {
+    const oferta = disponibles.find((o) => o.id === item.skuId);
+    if (!oferta) {
       return { error: "Uno de los packs elegidos ya no está disponible. Recargá la página y volvé a armar tu pedido." };
     }
-    const precioUnitario = Number(sku.precioEnvios);
     itemsParaCrear.push({
-      skuId: sku.id,
-      nombre: sku.nombre,
+      nombre: oferta.nombre,
       cantidad: item.cantidad,
-      precioUnitario,
-      subtotal: precioUnitario * item.cantidad,
+      precioUnitario: oferta.precio,
+      subtotal: oferta.precio * item.cantidad,
     });
   }
 
@@ -196,20 +193,19 @@ export async function guardarEnviosConfig(formData: FormData) {
     return Number.isFinite(n) && n >= 0 ? n : "mal";
   };
 
-  const precios: { id: string; precio: number | null; tachado: number | null }[] = [];
-  for (const [clave, valor] of formData.entries()) {
-    if (!clave.startsWith("precio_") || typeof valor !== "string") continue;
-    const id = clave.slice("precio_".length);
-    const precio = numero(valor);
-    const tachado = numero(String(formData.get(`tachado_${id}`) ?? ""));
-    if (precio === "mal" || tachado === "mal") return { error: "Un precio no es válido. Escribí solo números." };
-    if (precio != null && tachado != null && tachado <= precio) {
+  const envio: Record<string, number> = {};
+  for (const n of FRASCOS) {
+    const precio = numero(String(formData.get(`enviosOferta${n}Precio`) ?? ""));
+    const tachado = numero(String(formData.get(`enviosOferta${n}Tachado`) ?? ""));
+    if (precio === null || precio === "mal" || precio === 0 || tachado === "mal") {
+      return { error: "Completá el precio de las tres ofertas con números." };
+    }
+    if (tachado && tachado <= precio) {
       return { error: "El precio tachado tiene que ser mayor que el precio de venta (o dejalo vacío)." };
     }
-    precios.push({ id, precio, tachado: precio == null ? null : tachado });
+    envio[`enviosOferta${n}Precio`] = precio;
+    envio[`enviosOferta${n}Tachado`] = tachado ?? 0;
   }
-
-  const envio: Record<string, number> = {};
   for (const clave of ["enviosFlexPrecio", "enviosDomicilioPrecio", "enviosSucursalPrecio"]) {
     const n = numero(String(formData.get(clave) ?? ""));
     if (n === null || n === "mal") return { error: "Completá los tres precios de envío con números." };
@@ -231,12 +227,7 @@ export async function guardarEnviosConfig(formData: FormData) {
     enviosAndreaniPlazo: String(formData.get("enviosAndreaniPlazo") ?? "").trim().slice(0, 100),
   };
 
-  await prisma.$transaction([
-    prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton", ...datos }, update: datos }),
-    ...precios.map(({ id, precio, tachado }) =>
-      prisma.sku.updateMany({ where: { id }, data: { precioEnvios: precio, precioEnviosTachado: tachado } })
-    ),
-  ]);
+  await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton", ...datos }, update: datos });
 
   revalidatePath("/envios");
   revalidatePath("/pedidos-envios/config");

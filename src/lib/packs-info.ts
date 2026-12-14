@@ -1,41 +1,41 @@
-// Textos de cada pack, tomados de la tienda original. El pack se reconoce por su nombre.
-
-export type TipoPack = "mani" | "mixto" | "cacao";
-
-export function tipoDePack(nombre: string): TipoPack {
-  const n = nombre.toLowerCase();
-  if (!n.includes("cacao")) return "mani";
-  return n.includes("100%") ? "mixto" : "cacao";
-}
+// Textos de las ofertas. Ingredientes y demás, tomados de la tienda original y de las etiquetas.
+import type { Frascos } from "./ofertas";
 
 const INGREDIENTES_MANI = "Maní tostado (100%).";
 // Del archivo de etiqueta del frasco con cacao.
 const INGREDIENTES_CACAO = "Maní (84%), chocolate 70% cacao (16%), café (0,28%), sal (0,05%).";
 
-export const INFO_PACK: Record<
-  TipoPack,
-  { flecha: string; cartel?: string; descripcion: string; contiene: string[]; ingredientes: string[] }
-> = {
-  mani: {
-    flecha: "Para los que aman lo simple",
-    descripcion: "Dos frascos de pasta de maní 100% natural. Solo maní seleccionado, sin nada más.",
-    contiene: ["2 frascos de pasta de maní 100% maní de 350 g cada uno."],
-    ingredientes: [INGREDIENTES_MANI],
+export const INFO_OFERTA: Record<Frascos, { titulo: string; flecha: string; descripcion: string; destacada?: boolean }> = {
+  2: {
+    titulo: "Llevate 2",
+    flecha: "Para probar los dos",
+    descripcion: "Un frasco de pasta de maní 100% natural y uno con cacao. Los dos sabores de Giapura.",
   },
-  mixto: {
-    flecha: "El balance perfecto",
-    cartel: "Más elegido",
-    descripcion: "Un frasco de pasta de maní 100% natural y uno con cacao. Los dos sabores de Giapura en un solo pack.",
-    contiene: ["1 frasco de pasta de maní 100% maní de 350 g.", "1 frasco de pasta de maní con cacao de 350 g."],
-    ingredientes: [`100% maní: ${INGREDIENTES_MANI}`, `Con cacao: ${INGREDIENTES_CACAO}`],
+  4: {
+    titulo: "Llevate 4, pagá 3",
+    flecha: "Pagás 3, llevás 4",
+    descripcion: "Cuatro frascos al precio de tres. Elegí cuántos con cacao, hasta 2.",
+    destacada: true,
   },
-  cacao: {
-    flecha: "Para los amantes del chocolate",
-    descripcion: "Dos frascos de pasta de maní con cacao. Cremosa, con el sabor del cacao y sin azúcar agregada.",
-    contiene: ["2 frascos de pasta de maní con cacao de 350 g cada uno."],
-    ingredientes: [INGREDIENTES_CACAO],
+  6: {
+    titulo: "Llevate 6, pagá 4",
+    flecha: "Pagás 4, llevás 6",
+    descripcion: "Seis frascos al precio de cuatro. Elegí cuántos con cacao, hasta 3.",
   },
 };
+
+export function contenido(frascos: number, cacao: number): string[] {
+  const mani = frascos - cacao;
+  const linea = (n: number, sabor: string) => `${n} ${n === 1 ? "frasco" : "frascos"} de pasta de maní ${sabor} de 350 g.`;
+  return [mani > 0 ? linea(mani, "100% maní") : null, cacao > 0 ? linea(cacao, "con cacao") : null].filter((l) => l !== null);
+}
+
+export function ingredientes(frascos: number, cacao: number): string[] {
+  const lineas = [];
+  if (frascos > cacao) lineas.push(`100% maní: ${INGREDIENTES_MANI}`);
+  if (cacao > 0) lineas.push(`Con cacao: ${INGREDIENTES_CACAO}`);
+  return lineas;
+}
 
 export const SIN_AGREGADOS = "Sin azúcar agregada, sin conservantes, libre de gluten.";
 export const ALERGENOS = [
