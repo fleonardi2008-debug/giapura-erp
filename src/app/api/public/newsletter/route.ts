@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store",
 };
 
@@ -14,11 +15,13 @@ export function OPTIONS() {
 
 const schema = z.object({
   email: z.string().email(),
+  // De dónde viene el mail. El popup de descuento manda "popup" para no mezclarse con los Fundadores.
+  origen: z.enum(["landing", "popup"]).optional(),
 });
 
 /**
  * Endpoint público (sin auth, CORS abierto) que recibe los mails del formulario de
- * newsletter de la landing y los guarda en la lista Fundadores del ERP (origen "landing").
+ * newsletter de la landing y los guarda en la lista Fundadores del ERP (origen "landing", o "popup" si viene del popup de descuento).
  * Idempotente: si el mail ya existe, no falla ni duplica.
  */
 export async function POST(request: Request) {
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
 
   await prisma.fundador.upsert({
     where: { email },
-    create: { email, origen: "landing" },
+    create: { email, origen: parsed.data.origen ?? "landing" },
     update: {},
   });
 
