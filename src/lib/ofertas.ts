@@ -16,6 +16,7 @@ export type Variante = {
   nombre: string;
   precio: number;
   tachado: number | null;
+  fotos: string[];
 };
 
 export const idVariante = (frascos: Frascos, cacao: number) => `o${frascos}-${cacao}`;
@@ -33,6 +34,7 @@ export function variantes(precios: PreciosOfertas): Variante[] {
       cacao,
       nombre: `Llevate ${frascos} (${sabores(frascos, cacao)})`,
       ...precios[frascos],
+      fotos: fotos(frascos, cacao),
     }))
   );
 }
@@ -45,4 +47,11 @@ export function preciosDeConfig(config: Config): PreciosOfertas {
     tachado: Number(config[`enviosOferta${n}Tachado`]) || null,
   });
   return { 2: de(2), 4: de(4), 6: de(6) };
+}
+
+/** Fotos de cada combinación (public/inicio/packs). La primera es la principal; el resto, el carrusel de la ficha. */
+export function fotos(frascos: Frascos, cacao: number): string[] {
+  const principal = frascos === 2 ? ["2-mani", "2-mixto", "2-cacao"][cacao] : String(frascos);
+  const extras = cacao > 0 ? ["cacao-abierto", "cacao-frasco"] : [];
+  return [principal, ...extras].map((n) => `/inicio/packs/${n}.webp`);
 }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { porcentajeOff } from "@/lib/impa";
-import { ALERGENOS, CONSERVACION, ENVIOS, GARANTIA, INFO_OFERTA, SIN_AGREGADOS, contenido, ingredientes } from "@/lib/packs-info";
+import { ALERGENOS, AVISO_CACAO, CONSERVACION, ENVIOS, GARANTIA, INFO_OFERTA, SIN_AGREGADOS, contenido, ingredientes } from "@/lib/packs-info";
+import { CarruselFotos } from "./carrusel-fotos";
 import { FotoPack } from "./foto-pack";
 import type { Pack } from "./pack";
 import { SelectorCacao } from "./selector-cacao";
@@ -57,7 +58,8 @@ export function FichaPack({
       <div className="mx-auto max-w-5xl space-y-14 px-4 pb-16 sm:px-6">
         <div className="grid gap-6 md:grid-cols-2 md:items-start">
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-[var(--muted)]">
-            <FotoPack pack={pack} />
+            {/* key: al cambiar de sabores el carrusel vuelve a la primera foto */}
+            <CarruselFotos key={pack.id} fotos={pack.fotos} alt={pack.nombre} />
             {off && (
               <span className="absolute top-3 left-3 rounded-xl bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)] shadow-md">
                 {off}% OFF
@@ -87,6 +89,7 @@ export function FichaPack({
               </Button>
             </div>
             <p>{info.descripcion}</p>
+            {pack.cacao > 0 && <p className="text-sm font-semibold">{AVISO_CACAO}</p>}
 
             <div className="border-t border-[var(--border)]">
               <Desplegable titulo="Qué contiene">
@@ -101,6 +104,7 @@ export function FichaPack({
                 ))}
               </Desplegable>
               <Desplegable titulo="Alérgenos">
+                {pack.cacao > 0 && <p className="font-semibold">{AVISO_CACAO}</p>}
                 {ALERGENOS.map((t) => (
                   <p key={t}>{t}</p>
                 ))}

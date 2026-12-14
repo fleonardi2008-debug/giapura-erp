@@ -9,29 +9,8 @@ export const dynamic = "force-dynamic";
 
 /** Página de envíos: solo packs, por Flex (CABA y AMBA) o Andreani, con pago por transferencia. */
 export default async function EnviosPage() {
-  const [config, fotos] = await Promise.all([
-    prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} }),
-    prisma.sku.findMany({
-      // Solo para la foto: las ofertas muestran la del pack mixto.
-      where: { activo: true, nivel: "PACK", imagenUrl: { not: null } },
-      select: {
-        id: true,
-        nombre: true,
-        imagenUrl: true,
-        imagenPosX: true,
-        imagenPosY: true,
-        imagenZoom: true,
-      },
-    }),
-  ]);
-  const foto =
-    fotos.find((f) => /100%.*cacao|mixto/i.test(f.nombre)) ?? fotos.find((f) => /cacao/i.test(f.nombre)) ?? fotos[0];
-  const packs = variantes(preciosDeConfig(config)).map((v) => ({
-    ...v,
-    imagenUrl: foto?.imagenUrl ?? null,
-    imagenPosicion: foto ? `${foto.imagenPosX}% ${foto.imagenPosY}%` : "50% 50%",
-    imagenZoom: foto ? foto.imagenZoom / 100 : 1,
-  }));
+  const config = await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
+  const packs = variantes(preciosDeConfig(config));
 
   return (
     <div className="gia-zona-sur">
