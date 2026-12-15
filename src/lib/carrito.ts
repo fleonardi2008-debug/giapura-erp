@@ -66,7 +66,8 @@ export function armarMail(n: number, id: string) {
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222222">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapar(t.vista)}</div>
 ${t.cuerpo.map((p) => `<p style="margin:0 0 16px">${typeof p === "string" ? escapar(p) : `<a href="${volver}">${escapar(p.link)}</a>`}</p>`).join("\n")}
-<p style="margin:32px 0 0;font-size:12px;line-height:1.5;color:#777777">Te escribí porque dejaste tu mail al armar un pedido en giapura.com.ar. <a href="${baja}" style="color:#777777">No quiero recibir más estos recordatorios</a>.</p>
+<p style="margin:8px 0 0"><img src="${TIENDA}/inicio/v2/logo-mail.png" width="110" alt="Giapura" style="display:block;border:0;margin:0 0 4px"></p>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#777777">Te escribí porque dejaste tu mail al armar un pedido en giapura.com.ar. <a href="${baja}" style="color:#777777">No quiero recibir más estos recordatorios</a>.</p>
 </body></html>`;
   const texto = [
     ...t.cuerpo.map((p) => (typeof p === "string" ? p : `${p.link}: ${volver}`)),

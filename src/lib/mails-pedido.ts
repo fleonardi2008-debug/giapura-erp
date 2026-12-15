@@ -2,6 +2,7 @@
 import { prisma } from "@/lib/db";
 import { enviarMail, mailActivo } from "@/lib/mail";
 
+const TIENDA = "https://www.giapura.com.ar";
 const moneda = (n: number) => n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
 function escapar(t: string) {
@@ -47,7 +48,8 @@ ${intro.map(parrafo).join("\n")}
 ${conResumen ? lista(`Tu pedido ${d.numero}`, lineasResumen) : ""}
 ${lista("Cómo te llega", lineasEnvio)}
 ${cierre.map(parrafo).join("\n")}
-<p style="margin:32px 0 0;font-size:12px;line-height:1.5;color:#777777">Te escribimos por tu compra en giapura.com.ar.</p>
+<p style="margin:8px 0 0"><img src="${TIENDA}/inicio/v2/logo-mail.png" width="110" alt="Giapura" style="display:block;border:0;margin:0 0 4px"></p>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#777777">Te escribimos por tu compra en giapura.com.ar.</p>
 </body></html>`;
   const texto = [
     ...intro,
