@@ -11,9 +11,10 @@ import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
 import { BarraComprar } from "@/components/zona-sur/barra-comprar";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
-// El carrusel de opiniones (capturas de clientes) va justo debajo de los packs; el resto de las secciones sigue después.
-const OPINIONES = HTML_SECCIONES.match(/<section id="gia-opiniones"[\s\S]*?<\/section>/)?.[0] ?? "";
-const RESTO = OPINIONES ? HTML_SECCIONES.replace(OPINIONES, "") : HTML_SECCIONES;
+// Copia solo de las fotos del carrusel de opiniones (sin el título), para ponerla debajo de los packs.
+// La sección de opiniones con su título queda donde estaba.
+const CARRUSEL = HTML_SECCIONES.match(/<div class="gia-carrusel gia-reveal"[\s\S]*?<\/button>\s*<\/div>/)?.[0] ?? "";
+const FOTOS_OPINIONES = CARRUSEL ? `<section class="gia-testi gia-testi--fotos"><div class="gia-wrap gia-wrap--xl">${CARRUSEL}</div></section>` : "";
 
 export const dynamic = "force-dynamic";
 
@@ -57,8 +58,8 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
         packs={packs}
         recuperado={recuperado}
       />
-      {OPINIONES && <SeccionOriginal html={OPINIONES} />}
-      <SeccionOriginal html={RESTO} />
+      {FOTOS_OPINIONES && <SeccionOriginal html={FOTOS_OPINIONES} />}
+      <SeccionOriginal html={HTML_SECCIONES} />
       <PieTienda whatsapp={config.whatsappContacto} />
       <BarraComprar desde={desdeTexto} />
       {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} />}

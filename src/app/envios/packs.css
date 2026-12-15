@@ -19,6 +19,8 @@
   .gia-pagina.gia-packs .gia-pack__puntos span, .gia-pagina.gia-packs .gia-productos__puntos span { height: 7px; width: 7px; border-radius: 9999px; background: rgba(245,238,223,.6); box-shadow: 0 0 0 1px rgba(36,13,8,.25); transition: background 200ms, transform 200ms; }
   .gia-pagina.gia-packs .gia-pack__puntos span.gia-on { background: var(--gia-paper); transform: scale(1.25); }
   .gia-pagina.gia-packs .gia-productos__puntos { display: none; }
+  .gia-pagina .gia-testi--fotos { background: var(--gia-bg); padding: 0 1.5rem 2.5rem; }
+  .gia-pagina .gia-testi--fotos .gia-carrusel { margin-top: 0; }
   .gia-pagina.gia-packs .gia-prueba { position: relative; margin: 1.75rem auto 0; max-width: 22rem; text-align: center; }
   .gia-pagina.gia-packs .gia-prueba__dato { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; color: var(--gia-cream); }
   .gia-pagina.gia-packs .gia-prueba__dato strong { font-family: var(--gia-display); font-size: 1.5rem; color: var(--gia-btn); }
