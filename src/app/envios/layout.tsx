@@ -7,9 +7,30 @@ import "./packs.css";
 import "./extras.css";
 import "./checkout.css";
 
+const DESCRIPCION = "Pasta de maní premium sin azúcar ni aceites añadidos. Armá tu pack y te lo mandamos a todo el país.";
+const IMAGEN = { url: "/inicio/v2/og.jpg", width: 1200, height: 630, alt: "Frascos de pasta de maní Giapura" };
+
+// Lo que se ve cuando alguien manda el link por WhatsApp, Instagram o redes. Si se cambia la imagen, va con otro nombre
+// (WhatsApp y Meta guardan la anterior).
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.giapura.com.ar"),
   title: "Giapura",
-  description: "Pedí tus packs de Giapura y te los mandamos a tu casa.",
+  description: DESCRIPCION,
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "Giapura",
+    url: "/",
+    title: "Giapura | Pasta de maní premium",
+    description: DESCRIPCION,
+    images: [IMAGEN],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Giapura | Pasta de maní premium",
+    description: DESCRIPCION,
+    images: [IMAGEN.url],
+  },
 };
 
 // Las tipografías de la tienda están guardadas en el proyecto (src/app/envios/fonts), no se bajan de Google al publicar:
