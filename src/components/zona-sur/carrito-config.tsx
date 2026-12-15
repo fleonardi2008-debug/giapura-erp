@@ -10,11 +10,13 @@ import { guardarCarritoConfig, probarMailsCarrito } from "@/lib/actions/carrito"
 
 export function CarritoConfig({
   activo,
+  mailsPedido,
   responderA,
   claveCargada,
   numeros,
 }: {
   activo: boolean;
+  mailsPedido: boolean;
   responderA: string | null;
   claveCargada: boolean;
   numeros: { dejaronMail: number; conRecordatorio: number; volvieron: number; recuperados: number; bajas: number };
@@ -38,11 +40,11 @@ export function CarritoConfig({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Mails de carrito abandonado</CardTitle>
+        <CardTitle>Mails a los clientes</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          A quien deja su mail en la pantalla de pago y no compra se le manda tres recordatorios en texto simple: a la hora, al día siguiente y a los tres días. Si compra, se cancelan.
+          A quien deja su mail en la pantalla de pago y no compra se le manda tres recordatorios en texto simple: a la hora, al día siguiente y a los tres días. Si compra, se cancelan. Además, cada cliente recibe un mail cuando su pedido se confirma (al acreditarse el pago) y otro cuando lo pasás a Preparado.
         </p>
         <p className="text-sm">
           Envío de mails: <strong>{claveCargada ? "conectado" : "falta la clave"}</strong>
@@ -51,7 +53,11 @@ export function CarritoConfig({
         <form onSubmit={alEnviar(guardarCarritoConfig, "Guardado")} className="space-y-3">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="carritoActivo" defaultChecked={activo} className="size-4" />
-            Mandar los recordatorios
+            Mandar los recordatorios de carrito abandonado
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="mailsPedidoActivo" defaultChecked={mailsPedido} className="size-4" />
+            Mandar los mails de pedido confirmado y pedido enviado
           </label>
           <div className="space-y-2">
             <Label htmlFor="carritoResponderA">Las respuestas me llegan a</Label>
@@ -61,7 +67,7 @@ export function CarritoConfig({
             Guardar
           </Button>
         </form>
-        <form onSubmit={alEnviar(probarMailsCarrito, "Te mandamos los tres mails de prueba")} className="flex flex-wrap items-end gap-3">
+        <form onSubmit={alEnviar(probarMailsCarrito, "Te mandamos los cinco mails de prueba")} className="flex flex-wrap items-end gap-3">
           <div className="space-y-2">
             <Label htmlFor="para">Probar cómo se ven, mandándolos a</Label>
             <Input id="para" name="para" type="email" placeholder="tu casilla de mail" className="w-64" required />

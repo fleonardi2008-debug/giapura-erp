@@ -65,6 +65,7 @@ export default async function EnviosConfigPage() {
       <PixelConfig pixelId={config.metaPixelId} avisoActivo={avisoMetaActivo()} />
       <CarritoConfig
         activo={config.carritoActivo}
+        mailsPedido={config.mailsPedidoActivo}
         responderA={config.carritoResponderA}
         claveCargada={mailActivo()}
         numeros={{

@@ -655,6 +655,7 @@ model ZonaSurConfig {
   zonaRadioKm       Float    @default(5)
   carritoActivo     Boolean  @default(true) // recordatorios por mail de carritos sin terminar (necesita RESEND_API_KEY)
   carritoResponderA String? // a qué casilla le llegan las respuestas a esos mails
+  mailsPedidoActivo Boolean  @default(true) // mails de "pedido confirmado" y "pedido enviado" (necesita RESEND_API_KEY)
   metaPixelId       String? // número del píxel de Meta de /envios (no es secreto); vacío = sin píxel
   zonaPrecio        Decimal  @default(0) @db.Decimal(14, 2)
   cbuAlias          String?
@@ -706,6 +707,8 @@ model ZonaSurPedido {
   visitaId        String? // visita de /envios de la que salió (EnviosVisita.id)
   metaDatos       Json? // datos del navegador para avisarle la compra a Meta; se borran al avisar
   metaAvisadoAt   DateTime? // cuándo se le avisó la compra a Meta desde el servidor
+  mailConfirmadoAt DateTime? // cuándo se le mandó el mail de "pedido confirmado" (solo /envios)
+  mailEnviadoAt    DateTime? // cuándo se le mandó el mail de "pedido enviado" (cuando pasó a Preparado)
   total          Decimal              @db.Decimal(14, 2)
   estado         ZonaSurEstado        @default(PENDIENTE)
   nota           String?

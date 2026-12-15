@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { armarMail, cancelarMails, programarMails } from "@/lib/carrito";
+import { armarMailConfirmado, armarMailEnviado, datosDeEjemplo } from "@/lib/mails-pedido";
 import { enviarMail, mailActivo } from "@/lib/mail";
 
 const HORA = 60 * 60 * 1000;
@@ -67,13 +68,17 @@ export async function guardarCarritoConfig(formData: FormData) {
   await soloDueno();
   const responder = String(formData.get("carritoResponderA") ?? "").trim();
   if (responder && !z.email().safeParse(responder).success) return { error: "La casilla para las respuestas no parece un mail." };
-  const datos = { carritoActivo: formData.get("carritoActivo") === "on", carritoResponderA: responder || null };
+  const datos = {
+    carritoActivo: formData.get("carritoActivo") === "on",
+    mailsPedidoActivo: formData.get("mailsPedidoActivo") === "on",
+    carritoResponderA: responder || null,
+  };
   await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton", ...datos }, update: datos });
   revalidatePath("/pedidos-envios/config");
   return { success: true };
 }
 
-/** Manda ya los tres recordatorios de ejemplo a la casilla que escribas, para ver cómo quedan. */
+/** Manda ya los tres recordatorios y los dos mails de pedido de ejemplo a la casilla que escribas, para ver cómo quedan. */
 export async function probarMailsCarrito(formData: FormData) {
   await soloDueno();
   const para = z.email().safeParse(String(formData.get("para") ?? "").trim());
@@ -82,8 +87,9 @@ export async function probarMailsCarrito(formData: FormData) {
   const config = await prisma.zonaSurConfig.findUnique({ where: { id: "singleton" } });
   if (!config) return { error: "Primero guardá los precios." };
   try {
-    for (const n of [0, 1, 2]) {
-      const mail = armarMail(n, "prueba");
+    const mails: { asunto: string; html: string; texto: string; baja?: string }[] = [0, 1, 2].map((n) => armarMail(n, "prueba"));
+    mails.push(armarMailConfirmado(datosDeEjemplo()), armarMailEnviado(datosDeEjemplo()));
+    for (const mail of mails) {
       await enviarMail({ para: para.data, ...mail, asunto: `[Prueba] ${mail.asunto}`, responderA: config.carritoResponderA });
     }
   } catch (error) {

@@ -12,6 +12,7 @@ import { conDescuento, cpEnAmba, ENVIO_GRATIS_DESDE, lineasCpInvalidas, mismaPer
 import { crearCobro, mercadoPagoActivo } from "@/lib/mercadopago";
 import { avisarCompraAMeta, datosParaMeta } from "@/lib/meta";
 import { carritoComprado } from "@/lib/carrito";
+import { mailPedidoConfirmado } from "@/lib/mails-pedido";
 import sucursales from "@/lib/sucursales-andreani.json";
 import { FRASCOS, preciosDeConfig, variantes } from "@/lib/ofertas";
 import { textoSucursal, type Sucursal } from "@/lib/sucursales";
@@ -193,6 +194,7 @@ export async function crearPedidoEnvios(formData: FormData) {
   if (!tarjeta) {
     after(() => avisarCompraAMeta(pedido.id));
     after(() => carritoComprado(d.clienteEmail));
+    after(() => mailPedidoConfirmado(pedido.id));
     return { success: true, pedidoId: pedido.id };
   }
 

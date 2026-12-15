@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { put } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { after } from "next/server";
 import { ZonaSurEstado, ZonaSurMetodoEntrega, ZonaSurMetodoPago } from "@/generated/prisma/client";
+import { mailPedidosEnviados } from "@/lib/mails-pedido";
 import { parsearDiasColegio } from "@/lib/zona-sur-colegio";
 import { estimarEnvioAndreaniCercano, numeroDeCodigoPostal, parsearTarifasAndreani } from "@/lib/zona-sur-andreani";
 import { descuentoEfectivo } from "@/lib/zona-sur-precios";
@@ -148,8 +150,11 @@ export async function actualizarEstadoZonaSurPedido(pedidoId: string, estado: Zo
     where: { id: pedidoId },
     data: { estado },
   });
+  // Al pasar a Preparado, el cliente recibe el mail de "pedido enviado" (solo los de /envios, una vez).
+  if (estado === "PREPARADO") after(() => mailPedidosEnviados([pedidoId]));
 
   revalidatePath("/pedidos-zona-sur");
+  revalidatePath("/pedidos-envios");
   return { success: true };
 }
 
@@ -171,8 +176,10 @@ export async function actualizarEstadoZonaSurPedidos(ids: string[], estado: Zona
     where: { id: { in: parsed.data.ids } },
     data: { estado: parsed.data.estado },
   });
+  if (parsed.data.estado === "PREPARADO") after(() => mailPedidosEnviados(parsed.data.ids));
 
   revalidatePath("/pedidos-zona-sur");
+  revalidatePath("/pedidos-envios");
   revalidatePath("/etiquetas");
   return { success: true, cantidad: resultado.count };
 }

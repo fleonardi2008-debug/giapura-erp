@@ -1,4 +1,6 @@
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { mailPedidosEnviados } from "@/lib/mails-pedido";
 import { prisma } from "@/lib/db";
 import { csvRedchat } from "@/lib/redchat";
 import { requireOwnerSession } from "@/lib/session";
@@ -32,6 +34,9 @@ export async function POST() {
     where: { id: { in: pedidos.map((p) => p.id) }, estado: "PENDIENTE" },
     data: { estado: "PREPARADO" },
   });
+  // Los clientes reciben el mail de "pedido enviado".
+  const ids = pedidos.map((p) => p.id);
+  after(() => mailPedidosEnviados(ids));
   revalidatePath("/pedidos-envios");
 
   return new Response(archivo, {

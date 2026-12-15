@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { direccionSegunHost } from "@/lib/dominio";
 import { avisarCompraAMeta } from "@/lib/meta";
 import { carritoComprado } from "@/lib/carrito";
+import { mailPedidoConfirmado } from "@/lib/mails-pedido";
 
 /**
  * Mercado Pago (Checkout Pro con la API de Orders) para pagar con tarjeta en /envios. La clave (MP_ACCESS_TOKEN) se carga en Vercel;
@@ -98,7 +99,10 @@ export async function confirmarPago(orderId: string): Promise<{ estado: EstadoPa
       await prisma.zonaSurPedido.update({ where: { id: pedido.id }, data: { pagadoAt: new Date(), mpPagoId: orderId } });
     }
     if (pedido.canal === "ENVIOS" && !pedido.metaAvisadoAt) after(() => avisarCompraAMeta(pedido.id));
-    if (pedido.canal === "ENVIOS") after(() => carritoComprado(pedido.clienteEmail));
+    if (pedido.canal === "ENVIOS") {
+      after(() => carritoComprado(pedido.clienteEmail));
+      after(() => mailPedidoConfirmado(pedido.id));
+    }
     return { estado: "approved", pedidoId: pedido.id };
   }
   if (["refunded", "charged_back", "canceled", "expired"].includes(orden.status) && pedido.mpPagoId === orderId) {
