@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react";
 const CLAVE = "gia_pop_v1";
 const ESPERA_MS = 6000;
 const SNOOZE_DIAS = 7;
+/** Foto de la derecha del popup. Para cambiarla: reemplazar este archivo (con otro nombre si ya se publicó, para que no quede la vieja guardada). */
+const FOTO = "/inicio/v2/packs/bandera.webp";
+const FOTO_ALT = "";
 
 function guardar(valor: object) {
   try {
@@ -12,7 +15,7 @@ function guardar(valor: object) {
   } catch {}
 }
 
-/** El popup del 10%: aparece a los 6 segundos y, si se cierra, no vuelve por 7 días. */
+/** El popup navideño: aparece a los 6 segundos y, si se cierra, no vuelve por 7 días. */
 export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcentaje: number }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suscripto = useRef(false);
@@ -68,47 +71,72 @@ export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcent
     <dialog
       ref={ref}
       className="gia-pop"
-      aria-label="10% de descuento"
+      aria-label={`${porcentaje}% de descuento navideño`}
       onClick={(e) => e.target === ref.current && cerrar()}
       onClose={() => !suscripto.current && guardar({ hasta: Date.now() + SNOOZE_DIAS * 86400000 })}
     >
-      {paso === "form" ? (
-        <div className="gia-pop__cuerpo">
-          <p className="gia-pop__bajada">Bienvenida</p>
-          <h2>{porcentaje}% de descuento</h2>
-          <p>Dejanos tu mail y te damos un {porcentaje}% OFF para usar en tu próxima compra.</p>
-          <form onSubmit={enviar} noValidate>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@mail.com" autoComplete="email" aria-label="Tu email" />
-            <button type="submit" className="gia-pop__boton" disabled={enviando}>
-              Dame mi descuento
-            </button>
-          </form>
-          <p className="gia-pop__error" role="status" aria-live="polite">
-            {error}
-          </p>
-          <button type="button" className="gia-pop__no" onClick={cerrar}>
-            No quiero mi descuento
-          </button>
+      <button type="button" className="gia-pop__x" aria-label="Cerrar" onClick={cerrar}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 3l10 10M13 3L3 13" />
+        </svg>
+      </button>
+      <div className="gia-pop__grid">
+        <div className="gia-pop__foto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={FOTO} alt={FOTO_ALT} width={800} height={800} loading="lazy" decoding="async" />
         </div>
-      ) : (
-        <div className="gia-pop__cuerpo">
-          <p className="gia-pop__bajada">¡Listo!</p>
-          <h2>Tu código</h2>
-          <p className="gia-pop__codigo">
-            <code>{codigo}</code>
-            <button type="button" onClick={() => navigator.clipboard?.writeText(codigo).then(() => setCopiado(true), () => {})}>
-              {copiado ? "¡Copiado!" : "Copiar"}
+
+        {paso === "form" ? (
+          <div className="gia-pop__cuerpo">
+            <p className="gia-pop__marca">
+              <span aria-hidden="true">✦</span> <em>Navidad</em> <strong>Giapura</strong> <span aria-hidden="true">✦</span>
+            </p>
+            <h2>
+              <em>Te regalamos</em>
+              <strong>{porcentaje}% OFF</strong>
+            </h2>
+            <p className="gia-pop__texto">Para regalar o darte un gusto. Usalo en toda la tienda.</p>
+            <p className="gia-pop__chico">Sin mínimo de compra · Por tiempo limitado</p>
+            <form onSubmit={enviar} noValidate>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@mail.com" autoComplete="email" aria-label="Tu email" />
+              <button type="submit" className="gia-pop__boton" disabled={enviando}>
+                {enviando ? "Un momento..." : "Quiero mi descuento"}
+              </button>
+            </form>
+            <p className="gia-pop__error" role="status" aria-live="polite">
+              {error}
+            </p>
+            <p className="gia-pop__legal">
+              Al registrarte, aceptás recibir mails de Giapura. Podés darte de baja cuando quieras. <a href="/envios/privacidad">Privacidad</a>
+            </p>
+            <button type="button" className="gia-pop__no" onClick={cerrar}>
+              Seguir sin descuento
             </button>
-          </p>
-          <a className="gia-pop__boton" href="#gia-productos" onClick={cerrar}>
-            Ir a comprar con mi {porcentaje}%
-          </a>
-          <p>Copiá el código y pegalo al pagar.</p>
-          <button type="button" className="gia-pop__no" onClick={cerrar}>
-            Seguir mirando
-          </button>
-        </div>
-      )}
+          </div>
+        ) : (
+          <div className="gia-pop__cuerpo">
+            <p className="gia-pop__marca">
+              <span aria-hidden="true">✦</span> <em>Navidad</em> <strong>Giapura</strong> <span aria-hidden="true">✦</span>
+            </p>
+            <h2>
+              <em>¡Listo! Tu código</em>
+            </h2>
+            <p className="gia-pop__codigo">
+              <code>{codigo}</code>
+              <button type="button" onClick={() => navigator.clipboard?.writeText(codigo).then(() => setCopiado(true), () => {})}>
+                {copiado ? "¡Copiado!" : "Copiar"}
+              </button>
+            </p>
+            <a className="gia-pop__boton" href="#gia-productos" onClick={cerrar}>
+              Ir a comprar con mi {porcentaje}%
+            </a>
+            <p className="gia-pop__texto">Copiá el código y pegalo al pagar.</p>
+            <button type="button" className="gia-pop__no" onClick={cerrar}>
+              Seguir mirando
+            </button>
+          </div>
+        )}
+      </div>
     </dialog>
   );
 }

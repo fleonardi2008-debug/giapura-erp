@@ -30,6 +30,13 @@ const mano = localFont({
   variable: "--font-mano",
 });
 
+// La itálica con serif del logo ("gia"): se usa en el popup navideño.
+const serifLogo = localFont({
+  src: [{ path: "./fonts/garamond-italic-latin.woff2", weight: "400 800", style: "italic" }],
+  display: "swap",
+  variable: "--font-logo-serif",
+});
+
 export default function EnviosLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${titulos.variable} ${mano.variable}`}>{children}</div>;
+  return <div className={`${titulos.variable} ${mano.variable} ${serifLogo.variable}`}>{children}</div>;
 }
