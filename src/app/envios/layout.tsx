@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import "@fontsource/aileron/700.css";
 import "../zona-sur/zona-sur.css";
 import "./inicio.css";
@@ -12,17 +12,21 @@ export const metadata: Metadata = {
   description: "Pedí tus packs de Giapura y te los mandamos a tu casa.",
 };
 
-const titulos = Inter({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
+// Las tipografías de la tienda están guardadas en el proyecto (src/app/envios/fonts), no se bajan de Google al publicar:
+// si Google no responde en ese momento, la publicación se caía.
+const titulos = localFont({
+  src: [
+    { path: "./fonts/inter-latin.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/inter-latin-italic.woff2", weight: "100 900", style: "italic" },
+  ],
+  display: "swap",
   variable: "--font-titulos",
 });
 
 // Letra a mano de las notas: esta trae los acentos, la anterior no.
-const mano = Caveat({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const mano = localFont({
+  src: [{ path: "./fonts/caveat-latin.woff2", weight: "400 700", style: "normal" }],
+  display: "swap",
   variable: "--font-mano",
 });
 
