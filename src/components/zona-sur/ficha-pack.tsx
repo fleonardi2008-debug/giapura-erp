@@ -73,7 +73,7 @@ export function FichaPack({
                 {pack.tachado && pack.tachado > pack.precio && <s className="text-lg text-[var(--muted-foreground)] tabular-nums">{moneyAR(pack.tachado)}</s>}
                 {off && <span className="rounded-lg bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)]">{off}% OFF</span>}
               </p>
-              <p className="inline-block rounded-full bg-[var(--primary)] px-3 py-1 text-[11px] font-bold tracking-wide text-[var(--accent)] uppercase">
+              <p className="inline-block rounded-full bg-[var(--primary)] px-3 py-1 text-[10px] font-bold tracking-normal whitespace-nowrap text-[var(--accent)] uppercase sm:text-xs sm:tracking-wider">
                 Descuentos navideños · por tiempo limitado
               </p>
             </div>
