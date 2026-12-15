@@ -19,7 +19,7 @@ export function SelectorCacao({
     <div className={cn("relative z-[2] space-y-2", izquierda ? "text-left" : "space-y-1.5 text-center")}>
       {opciones.length > 1 && (
         <div className={cn("flex flex-wrap items-center gap-2", izquierda ? "justify-start" : "justify-center")} role="radiogroup" aria-label="Cuántos frascos con cacao">
-          <span className={cn("text-sm font-semibold", izquierda && "w-full")}>{izquierda ? "¿Cuántos con cacao?" : "Con cacao:"}</span>
+          <span className="w-full text-sm font-semibold">¿Cuántos con cacao?</span>
           {opciones.map((n) => (
             <button
               key={n}
@@ -29,7 +29,7 @@ export function SelectorCacao({
               onClick={() => onElegir(idVariante(frascos, n))}
               className={cn(
                 "cursor-pointer rounded-full border font-semibold tabular-nums",
-                izquierda ? "h-11 w-11" : "h-10 w-10",
+                "h-11 w-11",
                 n === cacao
                   ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                   : "border-[var(--border)] bg-[var(--card)]"

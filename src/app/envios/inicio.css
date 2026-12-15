@@ -125,6 +125,13 @@
   .gia-pagina .gia-hero__dibujo img { height: auto; width: 100%; }
   /* En pantallas muy bajas (vista previa chica del editor, tablet apaisada)
      el dibujo no entra sin pisar el texto: mejor ocultarlo ahi. */
+  .gia-pagina .gia-hero__precio { margin: .35rem 0 0; max-width: 17rem; font-size: .9375rem; font-weight: 700; line-height: 1.4; text-align: center; color: var(--gia-paper); text-shadow: 0 2px 12px rgba(36,13,8,.7); }
+  /* En el celular la portada no ocupa toda la pantalla: asi ya asoma la seccion de packs. */
+  @media (max-width: 639px) {
+    .gia-pagina .gia-hero { min-height: 74svh; }
+    .gia-pagina .gia-hero__centro { padding-bottom: 7.5rem; }
+    .gia-pagina .gia-hero__dibujo { width: 42vw; max-width: 11rem; }
+  }
   @media (max-height: 600px) { .gia-pagina .gia-hero__dibujo { display: none; } }
   @media (min-width: 640px) {
     .gia-pagina .gia-hero__centro { justify-content: center; padding-top: 1rem; padding-bottom: 7rem; }
@@ -208,7 +215,7 @@
   .gia-pagina .gia-carrusel__item img:hover {
     transform: translateY(-3px);
   }
-  .gia-pagina .gia-flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; height: 34px; width: 34px; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid var(--gia-line); background: rgba(245,238,223,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); color: var(--gia-cream); cursor: pointer; transition: background 300ms var(--gia-ease); }
+  .gia-pagina .gia-flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; height: 44px; width: 44px; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid var(--gia-line); background: rgba(245,238,223,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); color: var(--gia-cream); cursor: pointer; transition: background 300ms var(--gia-ease); }
   .gia-pagina .gia-flecha svg { width: 14px; height: 14px; }
   .gia-pagina .gia-flecha:hover { background: rgba(245,238,223,.85); }
   .gia-pagina .gia-flecha:active { transform: translateY(-50%) scale(.9); }
@@ -297,7 +304,7 @@
   .gia-pagina .gia-faq h2 { font-family: var(--gia-display); font-size: 1.75rem; font-weight: 600; white-space: nowrap; }
   .gia-pagina .gia-faq__lista { margin-top: 2.5rem; display: flex; flex-direction: column; gap: .6rem; max-width: 48rem; margin-left: auto; margin-right: auto; }
   .gia-pagina .gia-faq details { border-radius: 1rem; border: 1px solid var(--gia-line); background: var(--gia-bg2); padding: .85rem 1.15rem; text-align: left; }
-  .gia-pagina .gia-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; font-weight: 700; color: var(--gia-cream); list-style: none; }
+  .gia-pagina .gia-faq summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; font-weight: 700; color: var(--gia-cream); list-style: none; }
   .gia-pagina .gia-faq summary::-webkit-details-marker { display: none; }
   .gia-pagina .gia-faq summary .gia-mas { color: var(--gia-gold); flex-shrink: 0; transition: transform 200ms; font-size: 1.25rem; line-height: 1; }
   .gia-pagina .gia-faq details[open] summary .gia-mas { transform: rotate(45deg); }
@@ -316,10 +323,12 @@
   .gia-pagina .gia-envios p { margin: 1rem 0 0; max-width: 28rem; font-weight: 700; color: var(--gia-cream-dim); }
   .gia-pagina .gia-envios__stats { margin-top: 2rem; display: flex; justify-content: flex-start; gap: 2.5rem; }
   .gia-pagina .gia-envios__stats strong { display: block; font-family: var(--gia-display); font-size: 1.875rem; font-weight: 600; }
-  .gia-pagina .gia-envios__stats span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--gia-muted); }
+  .gia-pagina .gia-envios__stats span { font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--gia-muted); }
   .gia-pagina .gia-mapa-wrap { position: relative; display: flex; justify-content: center; }
   .gia-pagina .gia-mapa-glow { position: absolute; left: 50%; top: 50%; height: 18rem; width: 18rem; transform: translate(-50%,-50%); border-radius: 9999px; background: rgba(109,41,0,.15); filter: blur(90px); }
-  .gia-pagina .gia-mapa-wrap svg { position: relative; height: auto; width: 14rem; }
+  .gia-pagina .gia-mapa-wrap svg { position: relative; height: auto; width: 11rem; }
+  @media (max-width: 767px) { .gia-pagina .gia-envios__grid { gap: 1.25rem; } .gia-pagina .gia-envios__cta { margin-top: 1.5rem; } }
+  @media (min-width: 768px) { .gia-pagina .gia-mapa-wrap svg { width: 14rem; } }
   .gia-pagina .gia-envios__cta { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   @media (min-width: 768px) {
     .gia-pagina .gia-envios__grid { grid-template-columns: 1fr 1fr; }

@@ -8,6 +8,7 @@ import { EncabezadoTienda } from "@/components/zona-sur/encabezado-tienda";
 import { PieTienda } from "@/components/zona-sur/pie-tienda";
 import { MedirVisita } from "@/components/zona-sur/medicion";
 import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
+import { BarraComprar } from "@/components/zona-sur/barra-comprar";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
 export const dynamic = "force-dynamic";
@@ -23,13 +24,16 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
   const recuperado = guardado ? Object.fromEntries((guardado.items as { skuId: string; cantidad: number }[]).map((i) => [i.skuId, i.cantidad])) : undefined;
   const config = await prisma.zonaSurConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
   const packs = variantes(preciosDeConfig(config));
+  // El precio mas bajo se lee de la configuracion, asi la portada nunca queda con un numero viejo.
+  const desde = Math.min(...packs.map((p) => p.precio));
+  const desdeTexto = `$${desde.toLocaleString("es-AR")}`;
   const popup = await prisma.codigoDescuento.findFirst({ where: { enPopup: true, activo: true } });
 
   return (
     <div className="gia-zona-sur">
       <MedirVisita pixelId={config.metaPixelId} />
       <EncabezadoTienda whatsapp={config.whatsappContacto} />
-      <SeccionOriginal html={HTML_PORTADA} />
+      <SeccionOriginal html={HTML_PORTADA.replace("{{DESDE}}", desdeTexto)} />
       <EnviosPedidoForm
         config={{
           flexPrecio: Number(config.enviosFlexPrecio),
@@ -51,6 +55,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
       />
       <SeccionOriginal html={HTML_SECCIONES} />
       <PieTienda whatsapp={config.whatsappContacto} />
+      <BarraComprar desde={desdeTexto} />
       {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} />}
       <ScriptOriginal />
     </div>

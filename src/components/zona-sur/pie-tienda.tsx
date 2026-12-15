@@ -43,6 +43,8 @@ export function PieTienda({ whatsapp }: { whatsapp: string }) {
         <a href="https://www.instagram.com/giapura.mani" target="_blank" rel="noopener noreferrer">
           Instagram
         </a>
+        <a href="/envios/privacidad">Política de privacidad</a>
+        <a href="/envios/terminos">Términos y condiciones</a>
         {numero && (
           <>
             <a href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">

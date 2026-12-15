@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const FRASES = ["🥜 Sin azúcar añadida", "Sin aceites añadidos", "Producción fresca", "Envío gratis desde $60.000 📦"];
+const FRASES = ["Envío gratis desde $60.000 📦", "🥜 Sin azúcar añadida", "Sin aceites añadidos", "Producción fresca"];
 
 const MENU = [
   { texto: "Inicio", href: "#inicio" },
