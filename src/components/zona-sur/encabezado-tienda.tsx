@@ -5,7 +5,7 @@ import { CuentaRegresiva } from "./cuenta-regresiva";
 
 const FRASES = ["Envío gratis desde $60.000 📦", "🥜 Sin azúcar añadida", "Sin aceites añadidos", "Producción fresca"];
 
-const MENU = [
+const MENU_BASE = [
   { texto: "Inicio", href: "#inicio" },
   { texto: "Producto", href: "#gia-productos" },
   { texto: "Preguntas Frecuentes", href: "#gia-faq" },
@@ -20,7 +20,9 @@ function ir(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
 }
 
 /** Barra de anuncios (se desliza en el celular) y menú fijo: en el celular solo el logo, en la compu todo. */
-export function EncabezadoTienda({ whatsapp }: { whatsapp: string }) {
+export function EncabezadoTienda({ whatsapp, conRecetas = false }: { whatsapp: string; conRecetas?: boolean }) {
+  // "Recetas" aparece en el menú solo cuando la sección existe.
+  const MENU = conRecetas ? [...MENU_BASE.slice(0, 2), { texto: "Recetas", href: "#recetas" }, ...MENU_BASE.slice(2)] : MENU_BASE;
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);

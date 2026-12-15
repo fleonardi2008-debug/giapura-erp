@@ -124,3 +124,35 @@ html { scroll-behavior: smooth; }
   .gia-fiestas__cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; border-radius: 9999px; background: #4a1c05; color: #f5eedf; font-size: .9rem; font-weight: 800; transition: background .2s; }
   .gia-fiestas__cta:hover { background: #351203; }
 }
+
+/* Recetas de las fiestas: videos verticales en una tira que se desliza (en la compu entran todos). */
+.gia-pagina .gia-rec { position: relative; overflow: hidden; background: var(--gia-bg); padding: 2.5rem 0 3rem; text-align: center; }
+.gia-pagina .gia-rec > * { position: relative; z-index: 3; }
+.gia-pagina .gia-rec > .gia-patron { position: absolute; z-index: 2; }
+.gia-pagina .gia-rec__eyebrow { margin: 0; font-size: .8125rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--gia-gold); }
+.gia-pagina .gia-rec h2 { margin: .6rem 0 0; font-size: 2.25rem; line-height: 1; color: var(--gia-btn); }
+.gia-pagina .gia-rec h2 em { font-family: var(--font-logo-serif), Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.1em; }
+.gia-pagina .gia-rec h2 strong { font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+.gia-pagina .gia-rec__sub { margin: .9rem auto 0; max-width: 26rem; padding: 0 1.5rem; font-weight: 700; color: var(--gia-cream-dim); }
+.gia-pagina .gia-rec__lista { display: flex; gap: 1rem; margin: 1.75rem 0 0; padding: 0 1.5rem 1rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gia-pagina .gia-rec__lista::-webkit-scrollbar { display: none; }
+.gia-pagina .gia-rec__item { flex: 0 0 64vw; max-width: 17rem; scroll-snap-align: center; }
+.gia-pagina .gia-rec__video { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 1.25rem; background: #240d08; border: 1px solid var(--gia-line); box-shadow: 0 10px 24px -14px rgba(36,13,8,.5); }
+.gia-pagina .gia-rec__video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gia-pagina .gia-rec__play { position: absolute; inset: 0; display: grid; place-items: center; cursor: pointer; background: linear-gradient(to top, rgba(36,13,8,.35), transparent 45%); }
+.gia-pagina .gia-rec__play span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 9999px; background: #f5cf89; color: #4a1c05; padding-left: 4px; box-shadow: 0 6px 18px rgba(36,13,8,.45); transition: transform .2s; }
+.gia-pagina .gia-rec__play:hover span { transform: scale(1.08); }
+.gia-pagina .gia-rec__item h3 { margin: .75rem 0 0; font-family: var(--gia-display); font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--gia-cream); }
+.gia-pagina .gia-rec__item p { margin: .25rem 0 0; font-size: .875rem; font-weight: 600; color: var(--gia-cream-dim); }
+.gia-pagina .gia-rec__cta { margin-top: 1.25rem; display: flex; justify-content: center; }
+.gia-pagina .gia-rec__cta button { min-height: 52px; padding: 0 1.75rem; border-radius: 9999px; background: #4a1c05; color: #f5eedf; font-weight: 800; cursor: pointer; transition: background .2s; }
+.gia-pagina .gia-rec__cta button:hover { background: #351203; }
+@media (min-width: 768px) {
+  .gia-pagina .gia-rec { padding: 3.5rem 0 4rem; }
+  .gia-pagina .gia-rec h2 { font-size: 3.25rem; }
+  .gia-pagina .gia-rec__lista { justify-content: center; padding-inline: 2rem; }
+  .gia-pagina .gia-rec__item { flex-basis: 15rem; }
+}
+@media (min-width: 1360px) {
+  .gia-pagina .gia-rec__item { flex: 1 1 0; max-width: 17rem; }
+}

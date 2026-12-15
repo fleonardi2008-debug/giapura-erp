@@ -9,6 +9,8 @@ import { PieTienda } from "@/components/zona-sur/pie-tienda";
 import { MedirVisita } from "@/components/zona-sur/medicion";
 import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
 import { BarraComprar } from "@/components/zona-sur/barra-comprar";
+import { SeccionRecetas } from "@/components/zona-sur/seccion-recetas";
+import { RECETAS } from "@/lib/recetas";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
 // Copia solo de las fotos del carrusel de opiniones (sin el título), para ponerla debajo de los packs.
@@ -37,7 +39,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
   return (
     <div className="gia-zona-sur">
       <MedirVisita pixelId={config.metaPixelId} />
-      <EncabezadoTienda whatsapp={config.whatsappContacto} />
+      <EncabezadoTienda whatsapp={config.whatsappContacto} conRecetas={RECETAS.length > 0} />
       <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
         config={{
@@ -59,6 +61,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
         recuperado={recuperado}
       />
       {FOTOS_OPINIONES && <SeccionOriginal html={FOTOS_OPINIONES} />}
+      <SeccionRecetas recetas={RECETAS} />
       <SeccionOriginal html={HTML_SECCIONES} />
       <PieTienda whatsapp={config.whatsappContacto} />
       <BarraComprar desde={desdeTexto} />
