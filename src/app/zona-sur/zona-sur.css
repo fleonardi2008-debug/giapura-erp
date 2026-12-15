@@ -29,6 +29,7 @@
     var(--background);
   color: var(--foreground);
   min-height: 100vh;
+  overflow-x: clip; /* las secciones de ancho completo no generan scroll horizontal */
 }
 
 .gia-zona-sur h1,

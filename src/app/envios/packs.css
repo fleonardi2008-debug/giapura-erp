@@ -21,8 +21,10 @@
   .gia-pagina.gia-packs .gia-productos__puntos { display: none; }
   .gia-pagina .gia-testi--fotos { position: relative; background: var(--gia-bg); padding: 0 1.5rem 2.5rem; }
   /* Flechas de las capturas: mas chicas (el area para tocar sigue siendo de 44 px) y al costado de la foto, sin tapar el texto */
-  .gia-pagina .gia-testi .gia-flecha { width: 32px; height: 32px; }
+  .gia-pagina .gia-testi .gia-flecha { width: 32px; height: 32px; z-index: 5; border: 0; background: #4a1c05; color: #f5eedf; box-shadow: 0 2px 10px rgba(36,13,8,.4); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .gia-pagina .gia-testi .gia-flecha:hover { background: #351203; }
   .gia-pagina .gia-testi .gia-flecha svg { width: 12px; height: 12px; }
+  @media (min-width: 640px) { .gia-pagina .gia-testi .gia-flecha { width: 40px; height: 40px; } .gia-pagina .gia-testi .gia-flecha svg { width: 15px; height: 15px; } }
   .gia-pagina .gia-testi .gia-flecha::after { content: ""; position: absolute; inset: -6px; }
   /* En la compu el carrusel de capturas ocupa todo el ancho de la pagina (antes quedaba en una caja angosta):
      se ven mas fotos a la vez y las flechas van en los costados, en el espacio libre antes de la primera foto. */

@@ -2,11 +2,11 @@
 html { scroll-behavior: smooth; }
 
 /* Barra de anuncios: texto grande, en mayúsculas y negrita, que se mueve siempre (también en la compu), como la de Voltra. */
-.gia-anuncios { overflow: hidden; background: linear-gradient(90deg, #240d08, #4a1c05 50%, #240d08); color: #f5eedf; font-size: 14px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: .8rem 0; }
+.gia-anuncios { overflow: hidden; background: #f5cf89; color: #4a1c05; font-size: 14px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: .8rem 0; }
 .gia-anuncios__pista { display: flex; width: max-content; animation: gia-desliza 45s linear infinite; }
 .gia-anuncios ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .gia-anuncios li { display: flex; align-items: center; white-space: nowrap; }
-.gia-anuncios li::after { content: ""; width: 6px; height: 6px; margin: 0 2.25rem; border-radius: 50%; background: #f5cf89; }
+.gia-anuncios li::after { content: ""; width: 6px; height: 6px; margin: 0 2.25rem; border-radius: 50%; background: #4a1c05; }
 @keyframes gia-desliza { to { transform: translateX(-50%); } }
 @media (min-width: 768px) {
   .gia-anuncios { font-size: 18px; padding: 1.05rem 0; }
