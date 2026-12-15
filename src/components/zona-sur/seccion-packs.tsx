@@ -147,14 +147,6 @@ export function SeccionPacks({
             <p className="gia-prueba__dato">
               <strong>10 de cada 12</strong> personas eligieron Giapura en una degustación a ciegas.
             </p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/inicio/v2/tj_01.webp" alt="Captura de un mensaje de un cliente de Giapura" width={650} height={650} loading="lazy" decoding="async" />
-            <button
-              type="button"
-              onClick={() => document.querySelector("#gia-opiniones")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            >
-              Ver más opiniones →
-            </button>
           </div>
         </div>
       </section>

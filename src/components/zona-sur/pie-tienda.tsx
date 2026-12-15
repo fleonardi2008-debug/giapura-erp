@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { NEGOCIO } from "@/lib/negocio";
 
 /** Pie: mail para novedades, contacto y botón de arrepentimiento. */
 export function PieTienda({ whatsapp }: { whatsapp: string }) {
@@ -61,6 +62,9 @@ export function PieTienda({ whatsapp }: { whatsapp: string }) {
           </>
         )}
       </div>
+      <p className="gia-pie__legal">
+        {NEGOCIO.nombre} · {NEGOCIO.razonSocial} · CUIT {NEGOCIO.cuit}
+      </p>
     </footer>
   );
 }

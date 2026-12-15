@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { PaginaLegal } from "@/components/zona-sur/pagina-legal";
+import { NEGOCIO } from "@/lib/negocio";
 
 export const metadata: Metadata = { title: "Política de privacidad | Giapura" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,10 @@ export default async function PrivacidadPage() {
       <p>
         En Giapura cuidamos tus datos. Acá te contamos qué datos pedimos cuando comprás o te suscribís en giapura.com.ar, para qué los usamos y qué podés hacer con
         ellos. Cumplimos con la Ley 25.326 de Protección de los Datos Personales.
+      </p>
+
+      <p>
+        <strong>Responsable de los datos:</strong> {NEGOCIO.razonSocial} ({NEGOCIO.nombre}), CUIT {NEGOCIO.cuit}.
       </p>
 
       <h2>Qué datos recibimos</h2>

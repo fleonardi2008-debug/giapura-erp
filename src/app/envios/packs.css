@@ -34,7 +34,6 @@
     .gia-pagina.gia-packs .gia-pack:first-child:not(.gia-pack--destacada) { order: 1; }
     /* Tarjetas mas bajas: se ven la foto, el precio y el boton juntos sin deslizar */
     .gia-pagina.gia-packs .gia-pack { gap: .5rem; padding-bottom: 1rem; }
-    .gia-pagina.gia-packs .gia-pack__foto { aspect-ratio: 12 / 11; }
     .gia-pagina.gia-packs .gia-pack__titulo { min-height: 0; margin: 0; }
     .gia-pagina.gia-packs .gia-productos__puntos { display: flex; justify-content: center; gap: .45rem; margin-top: .25rem; }
     .gia-pagina.gia-packs .gia-productos__puntos span { background: rgba(36,13,8,.22); box-shadow: none; }

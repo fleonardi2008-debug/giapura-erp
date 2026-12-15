@@ -11,6 +11,10 @@ import { PopupDescuento } from "@/components/zona-sur/popup-descuento";
 import { BarraComprar } from "@/components/zona-sur/barra-comprar";
 import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 
+// El carrusel de opiniones (capturas de clientes) va justo debajo de los packs; el resto de las secciones sigue después.
+const OPINIONES = HTML_SECCIONES.match(/<section id="gia-opiniones"[\s\S]*?<\/section>/)?.[0] ?? "";
+const RESTO = OPINIONES ? HTML_SECCIONES.replace(OPINIONES, "") : HTML_SECCIONES;
+
 export const dynamic = "force-dynamic";
 
 /** Página de envíos: solo packs, por Flex (CABA y AMBA) o Andreani, con pago por transferencia. */
@@ -33,7 +37,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
     <div className="gia-zona-sur">
       <MedirVisita pixelId={config.metaPixelId} />
       <EncabezadoTienda whatsapp={config.whatsappContacto} />
-      <SeccionOriginal html={HTML_PORTADA.replace("{{DESDE}}", desdeTexto)} />
+      <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
         config={{
           flexPrecio: Number(config.enviosFlexPrecio),
@@ -53,7 +57,8 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
         packs={packs}
         recuperado={recuperado}
       />
-      <SeccionOriginal html={HTML_SECCIONES} />
+      {OPINIONES && <SeccionOriginal html={OPINIONES} />}
+      <SeccionOriginal html={RESTO} />
       <PieTienda whatsapp={config.whatsappContacto} />
       <BarraComprar desde={desdeTexto} />
       {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} />}
