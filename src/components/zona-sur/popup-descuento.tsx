@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 const CLAVE = "gia_pop_v1";
 const ESPERA_MS = 6000;
 /** Foto de la derecha del popup. Para cambiarla: reemplazar este archivo (con otro nombre si ya se publicó, para que no quede la vieja guardada). */
-const FOTO = "/inicio/v2/packs/bandera.webp";
-const FOTO_ALT = "";
+const FOTO = "/inicio/v2/popup-fran.webp";
+const FOTO_ALT = "Fran, de Giapura, con gorro y barba de Papá Noel, mostrando un frasco de pasta de maní";
 
 function guardar(valor: object) {
   try {
@@ -81,7 +81,7 @@ export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcent
       <div className="gia-pop__grid">
         <div className="gia-pop__foto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={FOTO} alt={FOTO_ALT} width={800} height={800} loading="lazy" decoding="async" />
+          <img src={FOTO} alt={FOTO_ALT} width={900} height={1200} loading="lazy" decoding="async" />
         </div>
 
         {paso === "form" ? (

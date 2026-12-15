@@ -61,8 +61,8 @@ html { scroll-behavior: smooth; }
 .gia-pop strong { font-weight: 900; letter-spacing: -.02em; color: #4a1c05; }
 .gia-pop__x { position: absolute; top: .6rem; right: .6rem; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: rgba(245,238,223,.94); color: #240d08; cursor: pointer; box-shadow: 0 2px 8px rgba(36,13,8,.25); }
 .gia-pop__grid { display: grid; grid-template-columns: 1fr; }
-.gia-pop__foto { order: -1; position: relative; height: 11.5rem; background: #e6d7ac; }
-.gia-pop__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.gia-pop__foto { order: -1; position: relative; height: 15rem; background: #e6d7ac; }
+.gia-pop__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
 .gia-pop__cuerpo { display: flex; flex-direction: column; justify-content: center; padding: 1.25rem 1.5rem 1.25rem; text-align: center; font-size: .95rem; line-height: 1.5; }
 .gia-pop__marca { margin: 0; font-size: 1.55rem; line-height: 1.1; color: #4a1c05; }
 .gia-pop__marca span { color: #c88a3c; font-size: .9rem; vertical-align: middle; }
