@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { ENVIO_GRATIS_DESDE } from "@/lib/envios";
 import { PaginaLegal } from "@/components/zona-sur/pagina-legal";
-import { NEGOCIO } from "@/lib/negocio";
 
 export const metadata: Metadata = { title: "Términos y condiciones | Giapura" };
 export const dynamic = "force-dynamic";
@@ -16,10 +15,6 @@ export default async function TerminosPage() {
   return (
     <PaginaLegal titulo="Términos y condiciones" actualizado="15 de diciembre de 2026">
       <p>Estas son las reglas de compra en giapura.com.ar. Al hacer un pedido, las aceptás.</p>
-
-      <p>
-        <strong>Vendedor:</strong> {NEGOCIO.razonSocial} ({NEGOCIO.nombre}), CUIT {NEGOCIO.cuit}.
-      </p>
 
       <h2>Productos y precios</h2>
       <ul>
