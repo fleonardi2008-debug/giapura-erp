@@ -14,7 +14,7 @@ import { HTML_PORTADA, HTML_SECCIONES } from "./inicio-html";
 // Copia solo de las fotos del carrusel de opiniones (sin el título), para ponerla debajo de los packs.
 // La sección de opiniones con su título queda donde estaba.
 const CARRUSEL = HTML_SECCIONES.match(/<div class="gia-carrusel gia-reveal"[\s\S]*?<\/button>\s*<\/div>/)?.[0] ?? "";
-const FOTOS_OPINIONES = CARRUSEL ? `<section class="gia-testi gia-testi--fotos"><div class="gia-wrap gia-wrap--xl">${CARRUSEL}</div></section>` : "";
+const FOTOS_OPINIONES = CARRUSEL ? `<section class="gia-testi gia-testi--fotos"><div class="gia-patron" data-gia-patron style="--gia-op:.17"><div style="background-image:url('/inicio/v2/patron-mani-marron.webp');background-size:460px auto"></div></div><div class="gia-wrap gia-wrap--xl">${CARRUSEL}</div></section>` : "";
 
 export const dynamic = "force-dynamic";
 
