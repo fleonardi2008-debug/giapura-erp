@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 const CLAVE = "gia_pop_v1";
 const ESPERA_MS = 6000;
-const SNOOZE_DIAS = 7;
 /** Foto de la derecha del popup. Para cambiarla: reemplazar este archivo (con otro nombre si ya se publicó, para que no quede la vieja guardada). */
 const FOTO = "/inicio/v2/packs/bandera.webp";
 const FOTO_ALT = "";
@@ -15,7 +14,7 @@ function guardar(valor: object) {
   } catch {}
 }
 
-/** El popup navideño: aparece a los 6 segundos y, si se cierra, no vuelve por 7 días. */
+/** El popup navideño: aparece a los 6 segundos en cada entrada, hasta que la persona deja su mail (después no vuelve a aparecer). */
 export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcentaje: number }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suscripto = useRef(false);
@@ -28,7 +27,7 @@ export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcent
   useEffect(() => {
     try {
       const v = JSON.parse(localStorage.getItem(CLAVE) || "null");
-      if (v?.hecho || (v?.hasta && Date.now() < v.hasta)) return;
+      if (v?.hecho) return;
     } catch {}
     let id = 0;
     const mostrar = () => {
@@ -73,7 +72,6 @@ export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcent
       className="gia-pop"
       aria-label={`${porcentaje}% de descuento navideño`}
       onClick={(e) => e.target === ref.current && cerrar()}
-      onClose={() => !suscripto.current && guardar({ hasta: Date.now() + SNOOZE_DIAS * 86400000 })}
     >
       <button type="button" className="gia-pop__x" aria-label="Cerrar" onClick={cerrar}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

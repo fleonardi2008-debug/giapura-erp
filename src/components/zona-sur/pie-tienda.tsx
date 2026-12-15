@@ -17,7 +17,12 @@ export function PieTienda({ whatsapp }: { whatsapp: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
-      if (res.ok) setEmail("");
+      if (res.ok) {
+        setEmail("");
+        try {
+          localStorage.setItem("gia_pop_v1", JSON.stringify({ hecho: true }));
+        } catch {}
+      }
       setEstado(res.ok ? "ok" : "invalido");
     } catch {
       setEstado("fallo");
