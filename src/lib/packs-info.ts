@@ -48,4 +48,4 @@ export const CONSERVACION =
 export const ENVIOS =
   "Enviamos con Andreani a todo el país, a domicilio o a sucursal, y con Flex en CABA y AMBA. El envío es gratis en compras desde $60.000. El precio y el plazo se ven antes de pagar.";
 export const GARANTIA =
-  "Es muy poco común, pero si tu pedido llega roto o dañado escribinos apenas lo recibís (con una foto) por Instagram (@giapura.mani) o por WhatsApp y lo resolvemos sin costo: te lo reponemos.";
+  "Es muy poco común, pero si tu pedido llega roto o dañado, mandanos una foto por WhatsApp apenas lo recibís y elegís: reembolso o reenvío del producto. Si llega roto un solo frasco, te damos el precio con descuento para que vuelvas a comprarlo, o te devolvemos el dinero de lo dañado.";

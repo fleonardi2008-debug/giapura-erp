@@ -52,6 +52,7 @@
 
 /* La barra fija de abajo (total + confirmar) no tiene que tapar el campo que se está completando. */
 html:has(.gia-zona-sur) {
+  scroll-padding-top: 3.75rem; /* el menú fijo no tapa el título al bajar a una sección */
   scroll-padding-bottom: 9rem;
 }
 

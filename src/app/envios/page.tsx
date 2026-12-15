@@ -28,7 +28,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
   return (
     <div className="gia-zona-sur">
       <MedirVisita pixelId={config.metaPixelId} />
-      <EncabezadoTienda />
+      <EncabezadoTienda whatsapp={config.whatsappContacto} />
       <SeccionOriginal html={HTML_PORTADA} />
       <EnviosPedidoForm
         config={{

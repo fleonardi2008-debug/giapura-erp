@@ -8,7 +8,7 @@ import { CarruselFotos } from "./carrusel-fotos";
 import { FotoPack } from "./foto-pack";
 import type { Pack } from "./pack";
 import { SelectorCacao } from "./selector-cacao";
-import { BOTON_CANTIDAD, moneyAR } from "./pedido-form";
+import { moneyAR } from "./pedido-form";
 
 // Capturas de clientes (las mismas de la portada; quedaron afuera la 44, la 65 y la 67).
 const TESTIMONIOS = Array.from({ length: 74 }, (_, i) => i + 1)
@@ -49,10 +49,12 @@ export function FichaPack({
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--background)]" role="dialog" aria-modal="true" aria-label={pack.nombre}>
-      <div className="sticky top-0 z-10 flex justify-end bg-[var(--background)]/90 px-4 py-3 backdrop-blur-md">
-        <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={onCerrar}>
-          ← Volver a la tienda
-        </Button>
+      <div className="sticky top-0 z-10 bg-[var(--background)]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center px-4 py-3 sm:px-6">
+          <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={onCerrar}>
+            ← Volver a la tienda
+          </Button>
+        </div>
       </div>
 
       <div className="mx-auto max-w-5xl space-y-14 px-4 pb-16 sm:px-6">
@@ -60,36 +62,47 @@ export function FichaPack({
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-[var(--muted)]">
             {/* key: al cambiar de sabores el carrusel vuelve a la primera foto */}
             <CarruselFotos key={pack.id} fotos={pack.fotos} alt={pack.nombre} />
-            {off && (
-              <span className="absolute bottom-3 left-3 rounded-xl bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)] shadow-md">
-                {off}% OFF
-              </span>
-            )}
           </div>
 
-          <div className="space-y-4">
-            <h2 className="text-3xl leading-tight">{info.titulo}</h2>
-            <p className="flex items-baseline gap-3">
-              <span className="text-2xl font-semibold">{moneyAR(pack.precio)}</span>
-              {pack.tachado && pack.tachado > pack.precio && <s className="text-[var(--muted-foreground)]">{moneyAR(pack.tachado)}</s>}
-            </p>
-            <SelectorCacao frascos={pack.frascos} cacao={pack.cacao} onElegir={onVer} />
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" className={BOTON_CANTIDAD} disabled={cantidad === 1} aria-label="Uno menos" onClick={() => setCantidad(cantidad - 1)}>
-                  −
-                </Button>
-                <span className="min-w-6 text-center text-lg font-semibold tabular-nums">{cantidad}</span>
-                <Button type="button" variant="outline" className={BOTON_CANTIDAD} aria-label="Uno más" onClick={() => setCantidad(cantidad + 1)}>
-                  +
+          <div className="space-y-6">
+            {/* Nombre y precio */}
+            <div className="space-y-3">
+              <h2 className="text-3xl leading-tight">{info.titulo}</h2>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-3xl font-semibold tabular-nums">{moneyAR(pack.precio)}</span>
+                {pack.tachado && pack.tachado > pack.precio && <s className="text-lg text-[var(--muted-foreground)] tabular-nums">{moneyAR(pack.tachado)}</s>}
+                {off && <span className="rounded-lg bg-[var(--accent)] px-2 py-1 text-sm font-bold text-[var(--accent-foreground)]">{off}% OFF</span>}
+              </p>
+              <p className="inline-block rounded-full bg-[var(--primary)] px-3 py-1 text-[11px] font-bold tracking-wide text-[var(--accent)] uppercase">
+                Descuentos navideños · por tiempo limitado
+              </p>
+            </div>
+
+            {/* Armar y comprar */}
+            <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+              <SelectorCacao frascos={pack.frascos} cacao={pack.cacao} onElegir={onVer} izquierda />
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--background)]">
+                  <Button type="button" variant="ghost" className="size-12 rounded-full text-xl" disabled={cantidad === 1} aria-label="Uno menos" onClick={() => setCantidad(cantidad - 1)}>
+                    −
+                  </Button>
+                  <span className="min-w-6 text-center text-lg font-semibold tabular-nums" aria-live="polite">
+                    {cantidad}
+                  </span>
+                  <Button type="button" variant="ghost" className="size-12 rounded-full text-xl" aria-label="Uno más" onClick={() => setCantidad(cantidad + 1)}>
+                    +
+                  </Button>
+                </div>
+                <Button type="button" size="lg" className="h-12 flex-1 rounded-full text-base" onClick={() => onAgregar(pack.id, cantidad)}>
+                  Agregar al carrito
                 </Button>
               </div>
-              <Button type="button" size="lg" className="h-12 flex-1 rounded-full text-base" onClick={() => onAgregar(pack.id, cantidad)}>
-                Agregar al carrito
-              </Button>
             </div>
-            <p>{info.descripcion}</p>
-            {pack.cacao > 0 && <p className="text-sm font-semibold">{AVISO_CACAO}</p>}
+
+            <div className="space-y-2">
+              <p>{info.descripcion}</p>
+              {pack.cacao > 0 && <p className="text-sm font-semibold">{AVISO_CACAO}</p>}
+            </div>
 
             <div className="border-t border-[var(--border)]">
               <Desplegable titulo="Qué contiene">

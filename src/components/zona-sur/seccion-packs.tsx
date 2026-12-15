@@ -73,6 +73,7 @@ export function SeccionPacks({
           <div style={{ backgroundImage: "url('/inicio/v2/patron-mani-marron.webp')", backgroundSize: "460px auto" }} />
         </div>
         <div className="gia-wrap gia-wrap--lg text-center">
+          <p className="gia-navidad-pill">Descuentos navideños · por tiempo limitado</p>
           <p className="gia-comprar__eyebrow">Elegí tu pack</p>
           <h2>
             Llevá más, <span className="gia-grad">pagá menos</span>.

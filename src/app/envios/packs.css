@@ -2,6 +2,7 @@
   /* ============================ PRODUCTOS ============================ */
   .gia-pagina.gia-packs .gia-productos { background: var(--gia-bg); padding: 1.5rem 0 2rem; scroll-margin-top: 1rem; }
   .gia-pagina.gia-packs .gia-productos h2 { font-family: var(--gia-display); margin: .75rem 0 0; font-size: 2.25rem; font-weight: 600; line-height: 1.05; }
+  .gia-pagina.gia-packs .gia-navidad-pill { display: inline-block; margin: 0 0 .9rem; padding: .4rem 1rem; border-radius: 9999px; background: #4a1c05; color: #f5cf89; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
   .gia-pagina.gia-packs .gia-productos__sub { margin: 1rem auto 0; max-width: 28rem; font-size: 1rem; font-weight: 700; color: var(--gia-cream-dim); }
   .gia-pagina.gia-packs .gia-productos__grid { margin: 2rem auto 0; max-width: 64rem; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 22rem); justify-content: center; }
   .gia-pagina.gia-packs .gia-pack { display: flex; flex-direction: column; gap: .75rem; border-radius: 1.5rem; border: 1px solid var(--gia-line); background: var(--gia-bg2); padding: 1rem 1rem 1.25rem; text-align: center; box-shadow: 0 8px 18px -12px rgba(36,13,8,.35); }
