@@ -22,8 +22,9 @@
     .gia-pagina.gia-packs .gia-productos__grid::-webkit-scrollbar { display: none; }
     .gia-pagina.gia-packs .gia-pack { flex: 0 0 80%; scroll-snap-align: start; }
     .gia-pagina.gia-packs .gia-pack:only-child { flex-basis: 100%; }
-    /* En celu la tarjeta destacada (la del cartel) va primera; en compu queda donde la ponga la coleccion */
+    /* En celu el orden es: la destacada (la del cartel), la de 6 y al final la de 2; en compu queda de menor a mayor */
     .gia-pagina.gia-packs .gia-pack--destacada { order: -1; }
+    .gia-pagina.gia-packs .gia-pack:first-child:not(.gia-pack--destacada) { order: 1; }
     .gia-pagina.gia-packs .gia-productos__puntos { display: flex; justify-content: center; gap: .45rem; margin-top: .25rem; }
     .gia-pagina.gia-packs .gia-productos__puntos span { background: rgba(36,13,8,.22); box-shadow: none; }
     .gia-pagina.gia-packs .gia-productos__puntos span.gia-on { background: var(--gia-btn); transform: scale(1.25); }
