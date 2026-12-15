@@ -1,17 +1,17 @@
 /* Barra de anuncios, menu, pie y popup de la tienda. */
 html { scroll-behavior: smooth; }
 
-.gia-anuncios { overflow: hidden; background: #240d08; color: #f5eedf; font-size: 13px; font-weight: 700; padding: .6rem 0; }
-.gia-anuncios__pista { display: flex; width: max-content; animation: gia-desliza 24s linear infinite; }
+/* Barra de anuncios: texto grande, en mayúsculas y negrita, que se mueve siempre (también en la compu), como la de Voltra. */
+.gia-anuncios { overflow: hidden; background: linear-gradient(90deg, #240d08, #4a1c05 50%, #240d08); color: #f5eedf; font-size: 14px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: .8rem 0; }
+.gia-anuncios__pista { display: flex; width: max-content; animation: gia-desliza 45s linear infinite; }
 .gia-anuncios ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .gia-anuncios li { display: flex; align-items: center; white-space: nowrap; }
-.gia-anuncios li::after { content: ""; width: 4px; height: 4px; margin: 0 1.4rem; border-radius: 50%; background: #f5cf89; }
+.gia-anuncios li::after { content: ""; width: 6px; height: 6px; margin: 0 2.25rem; border-radius: 50%; background: #f5cf89; }
 @keyframes gia-desliza { to { transform: translateX(-50%); } }
 @media (min-width: 768px) {
-  .gia-anuncios { font-size: 13px; }
-  .gia-anuncios__pista { width: auto; justify-content: center; animation: none; }
-  .gia-anuncios__copia { display: none !important; }
-  .gia-anuncios li:last-child::after { display: none; }
+  .gia-anuncios { font-size: 18px; padding: 1.05rem 0; }
+  .gia-anuncios li::after { margin: 0 3.5rem; }
+  .gia-anuncios__pista { animation-duration: 60s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gia-anuncios { overflow-x: auto; }
@@ -101,3 +101,26 @@ html { scroll-behavior: smooth; }
 .gia-barra button { flex: none; min-height: 44px; padding: 0 1.25rem; border-radius: 9999px; background: #f5cf89; color: #4a1c05; font-size: .95rem; font-weight: 800; cursor: pointer; }
 @media (min-width: 768px) { .gia-barra { display: none; } }
 @media (prefers-reduced-motion: reduce) { .gia-barra, .gia-barra[data-ver="true"] { transition: none; } }
+
+/* Franja de las fiestas con cuenta regresiva (debajo del menú; se va con el scroll). */
+.gia-fiestas { display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .75rem 1rem .85rem; background: #f5cf89; color: #240d08; text-align: center; }
+.gia-fiestas__titulo { margin: 0; font-size: 1.5rem; line-height: 1; }
+.gia-fiestas__titulo em { font-family: var(--font-logo-serif), Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.15em; }
+.gia-fiestas__titulo strong { font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; color: #4a1c05; }
+.gia-fiestas__sub { margin: .25rem 0 0; font-size: .8125rem; font-weight: 600; }
+.gia-fiestas__reloj { display: flex; align-items: center; }
+.gia-fiestas__par { display: flex; align-items: center; }
+.gia-fiestas__dos { margin: 0 .3rem; font-size: 1.2rem; font-weight: 800; color: #4a1c05; }
+.gia-fiestas__caja { display: flex; flex-direction: column; align-items: center; min-width: 3.1rem; padding: .3rem .25rem .25rem; border-radius: .6rem; background: #4a1c05; color: #f5eedf; line-height: 1; }
+.gia-fiestas__caja strong { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gia-fiestas__caja small { margin-top: .2rem; font-size: .625rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #f5cf89; }
+.gia-fiestas__cta { display: none; }
+@media (min-width: 768px) {
+  .gia-fiestas { flex-direction: row; justify-content: center; gap: 2.25rem; padding: .9rem 1.5rem; }
+  .gia-fiestas__titulo { font-size: 1.9rem; }
+  .gia-fiestas__txt { text-align: left; }
+  .gia-fiestas__caja { min-width: 3.75rem; padding: .4rem .3rem .35rem; }
+  .gia-fiestas__caja strong { font-size: 1.9rem; }
+  .gia-fiestas__cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; border-radius: 9999px; background: #4a1c05; color: #f5eedf; font-size: .9rem; font-weight: 800; transition: background .2s; }
+  .gia-fiestas__cta:hover { background: #351203; }
+}

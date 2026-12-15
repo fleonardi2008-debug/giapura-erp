@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CuentaRegresiva } from "./cuenta-regresiva";
 
 const FRASES = ["Envío gratis desde $60.000 📦", "🥜 Sin azúcar añadida", "Sin aceites añadidos", "Producción fresca"];
 
@@ -54,8 +55,8 @@ export function EncabezadoTienda({ whatsapp }: { whatsapp: string }) {
         <div className="gia-anuncios__pista">
           {[false, true].map((copia) => (
             <ul key={String(copia)} aria-hidden={copia || undefined} className={copia ? "gia-anuncios__copia" : undefined}>
-              {FRASES.map((f) => (
-                <li key={f}>{f}</li>
+              {[...FRASES, ...FRASES].map((f, i) => (
+                <li key={`${f}-${i}`}>{f}</li>
               ))}
             </ul>
           ))}
@@ -107,6 +108,7 @@ export function EncabezadoTienda({ whatsapp }: { whatsapp: string }) {
           </a>
         </div>
       </nav>
+      <CuentaRegresiva />
     </>
   );
 }
