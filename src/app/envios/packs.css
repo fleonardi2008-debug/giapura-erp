@@ -24,6 +24,23 @@
   .gia-pagina .gia-testi .gia-flecha { width: 32px; height: 32px; }
   .gia-pagina .gia-testi .gia-flecha svg { width: 12px; height: 12px; }
   .gia-pagina .gia-testi .gia-flecha::after { content: ""; position: absolute; inset: -6px; }
+  /* En la compu el carrusel de capturas ocupa todo el ancho de la pagina (antes quedaba en una caja angosta):
+     se ven mas fotos a la vez y las flechas van en los costados, en el espacio libre antes de la primera foto. */
+  @media (min-width: 640px) {
+    .gia-pagina .gia-testi { padding-inline: 0; }
+    .gia-pagina .gia-testi .gia-wrap { max-width: none; padding-inline: 0; }
+    .gia-pagina .gia-testi .gia-carrusel { max-width: none; margin-inline: 0; }
+    .gia-pagina .gia-testi .gia-carrusel__pista { padding-inline: 3.25rem; }
+    .gia-pagina .gia-testi .gia-flecha--izq { left: .5rem; }
+    .gia-pagina .gia-testi .gia-flecha--der { right: .5rem; }
+    .gia-pagina .gia-testi h2, .gia-pagina .gia-testi__sub { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .gia-pagina .gia-testi .gia-carrusel__item { width: calc((100% - 3rem) / 4); }
+  }
+  @media (min-width: 1360px) {
+    .gia-pagina .gia-testi .gia-carrusel__item { width: calc((100% - 4rem) / 5); }
+  }
   @media (max-width: 639px) {
     /* el carrusel ocupa todo el ancho: las fotos quedan en el medio y las flechas en los costados libres */
     .gia-pagina .gia-testi .gia-carrusel { width: 100vw; margin-left: calc(50% - 50vw); }
