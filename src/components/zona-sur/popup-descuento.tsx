@@ -15,7 +15,7 @@ function guardar(valor: object) {
 }
 
 /** El popup navideño: aparece a los 6 segundos en cada entrada, hasta que la persona deja su mail (después no vuelve a aparecer). */
-export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcentaje: number }) {
+export function PopupDescuento({ codigo, porcentaje, unico = false }: { codigo: string; porcentaje: number; unico?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suscripto = useRef(false);
   const [email, setEmail] = useState("");
@@ -94,7 +94,7 @@ export function PopupDescuento({ codigo, porcentaje }: { codigo: string; porcent
               <strong>{porcentaje}% OFF</strong>
             </h2>
             <p className="gia-pop__texto">Para regalar o darte un gusto. Usalo en toda la tienda.</p>
-            <p className="gia-pop__chico">Sin mínimo de compra · Por tiempo limitado</p>
+            <p className="gia-pop__chico">Sin mínimo de compra · {unico ? "Un solo uso por persona" : "Por tiempo limitado"}</p>
             <form onSubmit={enviar} noValidate>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@mail.com" autoComplete="email" aria-label="Tu email" />
               <button type="submit" className="gia-pop__boton" disabled={enviando}>

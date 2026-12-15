@@ -41,6 +41,13 @@ export async function activarCodigo(id: string, activo: boolean) {
   refrescar();
 }
 
+/** Activa o saca la regla "un solo uso por persona" de un código (se reconoce por mail, teléfono o DNI). */
+export async function cambiarUnUso(id: string, unUsoPorPersona: boolean) {
+  await soloDueno();
+  await prisma.codigoDescuento.update({ where: { id }, data: { unUsoPorPersona } });
+  refrescar();
+}
+
 /** Deja un solo código en el popup; con null se apaga el popup. */
 export async function elegirCodigoDelPopup(id: string | null) {
   await soloDueno();

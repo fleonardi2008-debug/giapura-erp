@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { activarCodigo, borrarCodigo, crearCodigo, elegirCodigoDelPopup } from "@/lib/actions/codigos";
+import { activarCodigo, borrarCodigo, cambiarUnUso, crearCodigo, elegirCodigoDelPopup } from "@/lib/actions/codigos";
 
 type Codigo = { id: string; codigo: string; porcentaje: number; activo: boolean; enPopup: boolean; unUsoPorPersona: boolean; pedidos: number };
 
@@ -83,6 +83,9 @@ export function CodigosDescuento({ codigos }: { codigos: Codigo[] }) {
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => hacer(() => elegirCodigoDelPopup(c.enPopup ? null : c.id))}>
                   {c.enPopup ? "Sacar del popup" : "Usar en el popup"}
+                </Button>
+                <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => hacer(() => cambiarUnUso(c.id, !c.unUsoPorPersona))}>
+                  {c.unUsoPorPersona ? "Permitir varios usos" : "Un solo uso por persona"}
                 </Button>
                 <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => hacer(() => activarCodigo(c.id, !c.activo))}>
                   {c.activo ? "Pausar" : "Activar"}

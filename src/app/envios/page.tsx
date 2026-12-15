@@ -65,7 +65,7 @@ export default async function EnviosPage({ searchParams }: { searchParams: Promi
       <SeccionOriginal html={HTML_SECCIONES} />
       <PieTienda whatsapp={config.whatsappContacto} />
       <BarraComprar desde={desdeTexto} />
-      {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} />}
+      {popup && <PopupDescuento codigo={popup.codigo} porcentaje={popup.porcentaje} unico={popup.unUsoPorPersona} />}
       <ScriptOriginal />
     </div>
   );
