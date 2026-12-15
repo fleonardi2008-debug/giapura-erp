@@ -42,7 +42,7 @@ export function CarritoConfig({
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          A quien deja su mail en la pantalla de pago y no compra se le manda un recordatorio a la hora y otro al día siguiente. Si compra, se cancelan.
+          A quien deja su mail en la pantalla de pago y no compra se le manda tres recordatorios en texto simple: a la hora, al día siguiente y a los tres días. Si compra, se cancelan.
         </p>
         <p className="text-sm">
           Envío de mails: <strong>{claveCargada ? "conectado" : "falta la clave"}</strong>
@@ -61,7 +61,7 @@ export function CarritoConfig({
             Guardar
           </Button>
         </form>
-        <form onSubmit={alEnviar(probarMailsCarrito, "Te mandamos los dos mails de prueba")} className="flex flex-wrap items-end gap-3">
+        <form onSubmit={alEnviar(probarMailsCarrito, "Te mandamos los tres mails de prueba")} className="flex flex-wrap items-end gap-3">
           <div className="space-y-2">
             <Label htmlFor="para">Probar cómo se ven, mandándolos a</Label>
             <Input id="para" name="para" type="email" placeholder="tu casilla de mail" className="w-64" required />

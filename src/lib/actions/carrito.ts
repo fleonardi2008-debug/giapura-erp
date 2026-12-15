@@ -6,11 +6,10 @@ import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { armarMail, cancelarMails, programarMails } from "@/lib/carrito";
 import { enviarMail, mailActivo } from "@/lib/mail";
-import { preciosDeConfig, variantes } from "@/lib/ofertas";
 
 const HORA = 60 * 60 * 1000;
-/** Resend deja mandar 100 por día en el plan gratis: con dos por carrito, se frena antes. */
-const CARRITOS_POR_DIA = 45;
+/** Resend deja mandar 100 por día en el plan gratis: con tres mails por carrito, se frena antes. */
+const CARRITOS_POR_DIA = 30;
 
 const datos = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
@@ -74,7 +73,7 @@ export async function guardarCarritoConfig(formData: FormData) {
   return { success: true };
 }
 
-/** Manda ya los dos recordatorios de ejemplo a la casilla que escribas, para ver cómo quedan. */
+/** Manda ya los tres recordatorios de ejemplo a la casilla que escribas, para ver cómo quedan. */
 export async function probarMailsCarrito(formData: FormData) {
   await soloDueno();
   const para = z.email().safeParse(String(formData.get("para") ?? "").trim());
@@ -82,10 +81,9 @@ export async function probarMailsCarrito(formData: FormData) {
   if (!mailActivo()) return { error: "Todavía falta cargar la clave de Resend en Vercel." };
   const config = await prisma.zonaSurConfig.findUnique({ where: { id: "singleton" } });
   if (!config) return { error: "Primero guardá los precios." };
-  const pack = variantes(preciosDeConfig(config)).find((p) => p.id === "o4-2")!;
   try {
-    for (const n of [0, 1]) {
-      const mail = armarMail(n, [{ pack, cantidad: 1 }], "prueba");
+    for (const n of [0, 1, 2]) {
+      const mail = armarMail(n, "prueba");
       await enviarMail({ para: para.data, ...mail, asunto: `[Prueba] ${mail.asunto}`, responderA: config.carritoResponderA });
     }
   } catch (error) {
