@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const PERIODOS = [1, 7, 30, 90];
+const TODO = 1500;
+const PERIODOS = [1, 7, 30, 90, 365, TODO];
 
 function haceDias(dias: number) {
   return new Date(Date.now() - dias * 24 * 60 * 60 * 1000);
@@ -25,9 +26,14 @@ export default async function EstadisticasEnviosPage({ searchParams }: { searchP
           <h1 className="text-2xl font-semibold">Estadísticas de /envios</h1>
           <p className="text-muted-foreground">Ventas, clientes, productos, zonas, descuentos, visitas y de dónde vienen.</p>
         </div>
-        <Link href="/pedidos-envios" className={cn(buttonVariants({ variant: "secondary" }))}>
-          Volver
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/pedidos-envios/estadisticas/importar" className={cn(buttonVariants({ variant: "outline" }))}>
+            Ventas anteriores
+          </Link>
+          <Link href="/pedidos-envios" className={cn(buttonVariants({ variant: "secondary" }))}>
+            Volver
+          </Link>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {PERIODOS.map((d) => (
@@ -37,7 +43,7 @@ export default async function EstadisticasEnviosPage({ searchParams }: { searchP
             aria-current={d === dias ? "page" : undefined}
             className={cn(buttonVariants({ variant: d === dias ? "default" : "outline", size: "sm" }))}
           >
-            {d === 1 ? "Últimas 24 horas" : `${d} días`}
+            {d === 1 ? "Últimas 24 horas" : d === TODO ? "Todo" : `${d} días`}
           </Link>
         ))}
       </div>

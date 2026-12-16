@@ -11,6 +11,7 @@ export type VentasEnvios = {
   anterior: Resumen;
   serie: Barra[];
   porHora: boolean;
+  porMes: boolean;
   nuevos: { clientes: number; compras: number; ventas: number };
   recurrentes: { clientes: number; compras: number; ventas: number };
   packs: Linea[];
@@ -49,11 +50,19 @@ function acumular(mapa: Map<string, Linea>, nombre: string, cantidad: number, ve
 }
 const ordenado = (m: Map<string, Linea>, tope = 12) => [...m.values()].sort((a, b) => b.ventas - a.ventas || b.cantidad - a.cantidad).slice(0, tope);
 
+/** Ventas de antes de la tienda propia (tabla VentaHistorica), con la forma que usan estas métricas. */
+async function anteriores(desde: Date, hasta: Date) {
+  const filas = await prisma.ventaHistorica.findMany({ where: { fecha: { gte: desde, lt: hasta } } });
+  return filas.map((f) => ({ ...f, total: Number(f.total), items: f.items as { nombre: string; cantidad: number; subtotal: number }[] }));
+}
+
 async function resumen(desde: Date, hasta: Date): Promise<Resumen> {
-  const [visitas, pedidos] = await Promise.all([
+  const [visitas, nuevos, viejos] = await Promise.all([
     prisma.enviosVisita.count({ where: { createdAt: { gte: desde, lt: hasta } } }),
     prisma.zonaSurPedido.findMany({ where: { ...VENDIDO, createdAt: { gte: desde, lt: hasta } }, select: { total: true } }),
+    anteriores(desde, hasta),
   ]);
+  const pedidos = [...nuevos, ...viejos];
   const ventas = pedidos.reduce((a, p) => a + Number(p.total), 0);
   return { visitas, compras: pedidos.length, ventas, ticket: pedidos.length ? ventas / pedidos.length : 0 };
 }
@@ -63,7 +72,7 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
   const largo = hasta.getTime() - desde.getTime();
   const antes = new Date(desde.getTime() - largo);
 
-  const [anterior, pedidos, tiempos] = await Promise.all([
+  const [anterior, propios, viejos, tiempos] = await Promise.all([
     resumen(antes, desde),
     prisma.zonaSurPedido.findMany({
       where: { ...VENDIDO, createdAt: { gte: desde } },
@@ -83,12 +92,33 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
       },
       orderBy: { createdAt: "asc" },
     }),
+    anteriores(desde, hasta),
     prisma.enviosVisita.aggregate({
       where: { createdAt: { gte: desde }, segundos: { not: null } },
       _count: { _all: true },
       _avg: { segundos: true, scrollMax: true },
     }),
   ]);
+  const pedidos = [
+    ...propios.map((p) => ({ ...p, historica: false, entregaVieja: "" })),
+    ...viejos.map((v) => ({
+      historica: true,
+      entregaVieja: v.entrega,
+      createdAt: v.fecha,
+      total: v.total,
+      descuento: 0,
+      codigoDescuento: null,
+      clienteEmail: v.email || v.cliente,
+      metodoEntrega: null,
+      andreaniModalidad: null,
+      metodoPago: null,
+      envioProvincia: v.provincia,
+      envioCiudad: v.ciudad,
+      envioCp: v.cp,
+      items: v.items,
+    })),
+  ].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
   const visitasActual = await prisma.enviosVisita.count({ where: { createdAt: { gte: desde } } });
   const llegaronAl75 = await prisma.enviosVisita.count({ where: { createdAt: { gte: desde }, scrollMax: { gte: 75 } } });
 
@@ -97,16 +127,18 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
 
   // Ventas por día (por hora si se mira solo el último día).
   const porHora = dias <= 1;
+  const porMes = dias > 90;
   const fmt = (d: Date) =>
     porHora
       ? `${d.toLocaleTimeString("en-GB", { timeZone: ZONA, hour: "2-digit" }).slice(0, 2)} h`
-      : d.toLocaleDateString("en-CA", { timeZone: ZONA });
+      : d.toLocaleDateString("en-CA", { timeZone: ZONA }).slice(0, porMes ? 7 : 10);
   const serie = new Map<string, Barra>();
-  const pasos = porHora ? 24 : dias;
+  // Por mes, las barras arrancan en la primera venta del período.
+  const pasos = porHora ? 24 : porMes ? Math.ceil((hasta.getTime() - (pedidos[0]?.createdAt.getTime() ?? hasta.getTime())) / 86400_000) + 1 : dias;
   for (let i = pasos - 1; i >= 0; i--) {
     const d = new Date(hasta.getTime() - i * (porHora ? 3600_000 : 86400_000));
     const clave = fmt(d);
-    if (!serie.has(clave)) serie.set(clave, { etiqueta: porHora ? clave : clave.slice(8) + "/" + clave.slice(5, 7), ventas: 0, compras: 0 });
+    if (!serie.has(clave)) serie.set(clave, { etiqueta: porHora ? clave : porMes ? clave.slice(5, 7) + "/" + clave.slice(2, 4) : clave.slice(8) + "/" + clave.slice(5, 7), ventas: 0, compras: 0 });
   }
   for (const p of pedidos) {
     const b = serie.get(fmt(p.createdAt));
@@ -118,12 +150,14 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
 
   // Nuevos y recurrentes: es recurrente quien ya había comprado antes (en cualquier fecha) con el mismo mail.
   const mails = [...new Set(pedidos.map((p) => p.clienteEmail.trim().toLowerCase()))];
-  const historial = mails.length
-    ? await prisma.zonaSurPedido.findMany({
-        where: { ...VENDIDO, clienteEmail: { in: mails, mode: "insensitive" } },
-        select: { clienteEmail: true, createdAt: true },
-      })
-    : [];
+  const [antesPropios, antesViejos] = await Promise.all([
+    prisma.zonaSurPedido.findMany({
+      where: { ...VENDIDO, clienteEmail: { in: mails, mode: "insensitive" } },
+      select: { clienteEmail: true, createdAt: true },
+    }),
+    prisma.ventaHistorica.findMany({ where: { OR: [{ email: { in: mails } }, { cliente: { in: viejos.map((v) => v.cliente) } }] }, select: { email: true, cliente: true, fecha: true } }),
+  ]);
+  const historial = [...antesPropios, ...antesViejos.map((v) => ({ clienteEmail: v.email || v.cliente, createdAt: v.fecha }))];
   const primera = new Map<string, number>();
   for (const h of historial) {
     const k = h.clienteEmail.trim().toLowerCase();
@@ -155,6 +189,12 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
     const ciudad = normalizar(p.envioCiudad);
     if (ciudad) acumular(ciudades, bonito(p.envioCiudad ?? ciudad), 1, total);
 
+    // De las ventas anteriores no se conoce el código ni el medio de pago.
+    if (p.historica) {
+      if (p.entregaVieja) acumular(entregas, p.entregaVieja, 1, total);
+      continue;
+    }
+
     if (p.codigoDescuento) {
       acumular(codigos, p.codigoDescuento.toUpperCase(), 1, total);
       const l = codigos.get(p.codigoDescuento.toUpperCase())!;
@@ -173,6 +213,7 @@ export async function ventasEnvios(desde: Date, dias: number): Promise<VentasEnv
     anterior,
     serie: [...serie.values()],
     porHora,
+    porMes,
     nuevos: { clientes: nuevos.clientes.size, compras: nuevos.compras, ventas: nuevos.ventas },
     recurrentes: { clientes: recurrentes.clientes.size, compras: recurrentes.compras, ventas: recurrentes.ventas },
     packs: ordenado(packs),

@@ -60,7 +60,7 @@ function Grafico({ v }: { v: VentasEnvios }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{v.porHora ? "Ventas por hora (últimas 24 horas)" : "Ventas por día"}</CardTitle>
+        <CardTitle>{v.porHora ? "Ventas por hora (últimas 24 horas)" : v.porMes ? "Ventas por mes" : "Ventas por día"}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex h-44 items-end gap-px sm:gap-0.5" role="img" aria-label="Gráfico de ventas">
@@ -79,7 +79,7 @@ function Grafico({ v }: { v: VentasEnvios }) {
           {!dense && v.serie.length > 8 && <span>{v.serie[Math.floor(v.serie.length / 2)]?.etiqueta}</span>}
           <span>{v.serie.at(-1)?.etiqueta}</span>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Pasá el mouse (o tocá) una barra para ver el monto de ese {v.porHora ? "horario" : "día"}.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Pasá el mouse (o tocá) una barra para ver el monto de ese {v.porHora ? "horario" : v.porMes ? "mes" : "día"}.</p>
       </CardContent>
     </Card>
   );
@@ -201,7 +201,7 @@ export function VentasEnviosVista({ v }: { v: VentasEnvios }) {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Las ventas incluyen los pedidos pagados por Mercado Pago o por transferencia que no estén cancelados. La tienda es una sola página, así que “visitas por
+        Las ventas incluyen los pedidos pagados por Mercado Pago o por transferencia que no estén cancelados, más las ventas anteriores cargadas (de esas no se conoce el código ni el medio de pago). La tienda es una sola página, así que “visitas por
         página” se ve en hasta dónde bajan: con el scroll medido se sabe qué secciones llegan a ver.
       </p>
     </div>

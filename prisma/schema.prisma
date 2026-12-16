@@ -751,3 +751,21 @@ model CarritoAbandonado {
 
   @@index([programadoAt])
 }
+
+/// Ventas anteriores a la tienda propia (Shopify y manuales), copiadas de RedChat. Solo sirven para las estadísticas:
+/// no descuentan stock ni mandan mails.
+model VentaHistorica {
+  numero    String   @id
+  fecha     DateTime
+  cliente   String
+  email     String   @default("")
+  ciudad    String   @default("")
+  provincia String   @default("")
+  cp        String   @default("")
+  total     Decimal
+  entrega   String   @default("")
+  items     Json // [{ nombre, cantidad, subtotal }]
+  createdAt DateTime @default(now())
+
+  @@index([fecha])
+}
