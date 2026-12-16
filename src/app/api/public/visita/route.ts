@@ -11,7 +11,9 @@ const esquema = z.object({
   fuente: corto,
   campania: corto,
   anuncio: corto,
-  paso: z.enum(["visita", "pack", "carrito", "pago"]),
+  paso: z.enum(["visita", "pack", "carrito", "pago", "salida"]),
+  segundos: z.number().int().min(0).max(7200).optional(),
+  scroll: z.number().int().min(0).max(100).optional(),
 });
 
 const CAMPO = { pack: "vioPackAt", carrito: "carritoAt", pago: "pagoAt" } as const;
@@ -23,13 +25,22 @@ export async function POST(request: Request) {
   if (!agente || ROBOT.test(agente)) return new Response(null, { status: 204 });
   const r = esquema.safeParse(await request.json().catch(() => null));
   if (!r.success) return new Response(null, { status: 400 });
-  const { id, fuente, campania, anuncio, paso } = r.data;
+  const { id, fuente, campania, anuncio, paso, segundos, scroll } = r.data;
 
   await prisma.enviosVisita.createMany({
     data: [{ id, fuente: fuente ?? "directo", campania, anuncio, celular: /Mobi|Android|iPhone/i.test(agente) }],
     skipDuplicates: true,
   });
-  if (paso !== "visita") {
+  if (paso === "salida") {
+    // Se queda con el mayor valor visto: la misma visita puede avisar más de una vez.
+    const v = await prisma.enviosVisita.findUnique({ where: { id }, select: { segundos: true, scrollMax: true } });
+    if (v) {
+      await prisma.enviosVisita.update({
+        where: { id },
+        data: { segundos: Math.max(v.segundos ?? 0, segundos ?? 0), scrollMax: Math.max(v.scrollMax ?? 0, scroll ?? 0) },
+      });
+    }
+  } else if (paso !== "visita") {
     const campo = CAMPO[paso];
     await prisma.enviosVisita.updateMany({ where: { id, [campo]: null }, data: { [campo]: new Date() } });
   }

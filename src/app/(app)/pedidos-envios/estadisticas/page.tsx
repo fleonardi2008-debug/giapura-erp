@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { EstadisticasEnvios } from "@/components/zona-sur/estadisticas-envios";
 import { buttonVariants } from "@/components/ui/button";
+import { VentasEnviosVista } from "@/components/zona-sur/ventas-envios";
 import { estadisticasEnvios } from "@/lib/estadisticas-envios";
+import { ventasEnvios } from "@/lib/ventas-envios";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -15,13 +17,13 @@ function haceDias(dias: number) {
 export default async function EstadisticasEnviosPage({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
   const pedido = Number((await searchParams).dias);
   const dias = PERIODOS.includes(pedido) ? pedido : 7;
-  const e = await estadisticasEnvios(haceDias(dias));
+  const [e, v] = await Promise.all([estadisticasEnvios(haceDias(dias)), ventasEnvios(haceDias(dias), dias)]);
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Estadísticas de /envios</h1>
-          <p className="text-muted-foreground">Visitas, compras y de dónde vienen.</p>
+          <p className="text-muted-foreground">Ventas, clientes, productos, zonas, descuentos, visitas y de dónde vienen.</p>
         </div>
         <Link href="/pedidos-envios" className={cn(buttonVariants({ variant: "secondary" }))}>
           Volver
@@ -39,6 +41,8 @@ export default async function EstadisticasEnviosPage({ searchParams }: { searchP
           </Link>
         ))}
       </div>
+      <VentasEnviosVista v={v} />
+      <h2 className="pt-2 text-xl font-semibold">Visitas y de dónde vienen</h2>
       <EstadisticasEnvios e={e} />
     </div>
   );

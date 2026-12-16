@@ -97,6 +97,49 @@ export function visitaId() {
   }
 }
 
+/**
+ * Mide cuánto tiempo estuvo la página a la vista y hasta dónde bajó, y lo avisa cuando la persona se va
+ * (o cambia de pestaña). Se llama una sola vez al abrir la página.
+ */
+let midiendo = false;
+export function medirPermanencia() {
+  if (midiendo) return;
+  midiendo = true;
+  try {
+    let visibleDesde = document.visibilityState === "visible" ? Date.now() : 0;
+    let acumulado = 0;
+    let scroll = 0;
+    const actualizarScroll = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      if (total > 0) scroll = Math.max(scroll, Math.min(100, Math.round(((window.scrollY + 0) / total) * 100)));
+    };
+    const avisar = () => {
+      try {
+        const g = leer();
+        const segundos = Math.round((acumulado + (visibleDesde ? Date.now() - visibleDesde : 0)) / 1000);
+        if (segundos < 1) return;
+        void fetch("/api/public/visita", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: g.id, fuente: g.fuente, campania: g.campania, anuncio: g.anuncio, paso: "salida", segundos: Math.min(segundos, 7200), scroll }),
+        }).catch(() => {});
+      } catch {}
+    };
+    window.addEventListener("scroll", actualizarScroll, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        if (visibleDesde) acumulado += Date.now() - visibleDesde;
+        visibleDesde = 0;
+        avisar();
+      } else {
+        visibleDesde = Date.now();
+      }
+    });
+    window.addEventListener("pagehide", avisar);
+  } catch {}
+}
+
 /** Anota hasta dónde llegó la visita (cada paso una sola vez). */
 export function medirPaso(paso: Paso) {
   try {
